@@ -119,11 +119,32 @@ a.btn.primary{background:var(--accent);color:#fff}
 .chip{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--cell);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.libcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
-.libcard:hover{border-color:var(--accent)}
-.libcard svg{width:100%;height:auto;border-radius:10px;background:var(--cell)}
-.libn{font:700 14px/1.2 Archivo,Inter,sans-serif}
-.libt{font-size:12px;color:var(--muted)}
+:root{--lav:light-dark(#efeaf6,#1d2130);--lav2:light-dark(#e4def0,#262b3d);--mus:#e0524a;--bodyc:light-dark(#d9d4e2,#3a4054)}
+.lhead{display:flex;align-items:center;gap:6px;margin:4px 0 8px}.lhead h2{flex:1;margin:0}
+.lico{width:44px;height:44px;border:0;background:none;color:var(--ink);border-radius:12px;cursor:pointer;display:grid;place-items:center}
+.lico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lico[aria-pressed=true]{color:var(--mus)}.lico[aria-pressed=true] svg{fill:currentColor}
+#libQ{width:100%;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--cell);color:var(--ink);margin-bottom:10px}
+.mstrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.mstrip::-webkit-scrollbar{display:none}
+.mtile{flex:none;width:66px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border-radius:14px;border:2px solid transparent;background:var(--lav);color:var(--ink);cursor:pointer;font:inherit}
+.mtile svg{width:40px;height:64px}.mtile span{font-size:11px;font-weight:600;line-height:1.1;white-space:nowrap}
+.mtile.on{border-color:var(--ink);background:var(--bg)}
+.mtile .ic{width:40px;height:64px;display:grid;place-items:center;font-size:24px}
+.libgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:700px){.libgrid{grid-template-columns:repeat(3,1fr)}}
+.lcard{position:relative;display:flex;flex-direction:column;border-radius:18px;background:var(--lav);overflow:hidden;cursor:pointer}
+.lcard .lfig{background:var(--lav);padding:26px 6px 4px}
+.lcard .lfig svg{width:100%;height:auto;display:block}
+.lcard .ltxt{background:var(--lav2);padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:2px;border:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.lcard .ltxt b{font:600 15px/1.2 Inter,system-ui,sans-serif}.lcard .ltxt span{font-size:13px;color:var(--muted)}
+.lcard .lbm,.lcard .lq{position:absolute;top:6px;width:36px;height:36px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:10px}
+.lcard .lbm{left:4px}.lcard .lq{right:4px;font:500 18px Inter,sans-serif;color:var(--muted)}
+.lcard .lbm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.lcard .lbm[aria-pressed=true]{color:var(--mus)}.lcard .lbm[aria-pressed=true] svg{fill:currentColor}
+.lcard .lmap{position:absolute;right:8px;top:44px;width:22px;height:36px;opacity:.95}
+.lcard .lmap svg{width:100%;height:100%}
+.lmbig{display:flex;gap:14px;align-items:center;margin:8px 0}.lmbig svg{width:44px;height:72px;flex:none}.lmbig b{display:block}
 #libModal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:15}
 #libModal.open{display:flex}
 .lmcard th{width:34%}
@@ -241,12 +262,13 @@ ol.tight{margin:6px 0;padding-left:22px}
   </div>
 
   <section id="library" role="tabpanel" aria-labelledby="tabBtnLib" hidden>
-    <h2>Exercise library</h2>
-    <p class="note">Every move in the app. Tap one for instructions, your recommended weight, the video and which of your days use it.</p>
-    <div class="row libtools">
-      <input id="libQ" type="search" placeholder="Search moves" aria-label="Search the exercise library" autocomplete="off">
-      <div class="chips" id="libChips" role="group" aria-label="Filter the library"></div>
+    <div class="lhead">
+      <h2>Library</h2>
+      <button type="button" class="lico" id="libSearchBtn" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <button type="button" class="lico" id="libSavedBtn" aria-label="Show saved moves only" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
     </div>
+    <input id="libQ" type="search" placeholder="Search moves" aria-label="Search the exercise library" autocomplete="off" hidden>
+    <div class="mstrip" id="libChips" role="group" aria-label="Filter by muscle"></div>
     <div class="libgrid" id="libGrid"></div>
   </section>
 
@@ -636,6 +658,7 @@ const clean = d => {
   if (typeof d.cruise === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.cruise)) s.cruise = d.cruise;
   s.parity = Number(d.parity) === 1 ? 1 : 0;
   if (typeof d.goalName === 'string') s.goalName = d.goalName.slice(0, 30);
+  if (Array.isArray(d.favs)) s.favs = d.favs.filter(x => typeof x === 'string' && /^[a-z0-9-]{1,12}$/.test(x)).slice(0, 100);
   if (typeof d.start === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.start)) s.start = d.start;
   if (d.profile && typeof d.profile === 'object') {
     const q = d.profile, pr = defProfile(), DAYS = a => Array.isArray(a) ? [...new Set(a.map(Number).filter(n => n >= 0 && n < 7))].sort() : null;
@@ -1148,22 +1171,63 @@ const LIB = (() => {
   return out;
 })();
 const daysOf = id => { const names = []; new Set(Object.values(PLAN).map(p => p.t)).forEach(t => { if (S[t] && S[t].ex.includes(id) && !names.includes(S[t].n)) names.push(S[t].n); }); return names.length ? names : ['Not in your plan']; };
-const CATS = ['All','Chest','Back','Shoulders','Arms','Legs','Abs','Morning','Warm-up','Stretch'];
+const MUS = {bp:'Chest',ip:'Upper chest',bwpu:'Chest',pu:'Chest',row:'Lats',csr:'Upper back',bprow:'Lats',sp:'Shoulders',lr:'Side delts',pk:'Shoulders',
+  curl:'Biceps',hc:'Biceps',cdip:'Triceps',bpcurl:'Biceps',gs:'Quadriceps',rdl:'Hamstrings',ht:'Glutes',bss:'Quadriceps',kbs:'Glutes',bsq:'Quadriceps',rl:'Quadriceps',gb:'Glutes',bwbss:'Quadriceps',
+  dc:'Abs',llr:'Lower abs',bug:'Core',pl:'Core',spk:'Obliques',mc:'Core'};
+const MAPOF = {'Chest':['f',['chest']],'Upper chest':['f',['chest']],'Lats':['b',['lats']],'Upper back':['b',['traps','lats']],'Shoulders':['f',['delts']],'Side delts':['f',['delts']],
+  'Biceps':['f',['bi']],'Triceps':['b',['tri']],'Quadriceps':['f',['quads']],'Hamstrings':['b',['hams']],'Glutes':['b',['glutes']],'Abs':['f',['abs']],'Lower abs':['f',['abs']],'Obliques':['f',['obl']],'Core':['f',['abs','obl']],
+  'Back':['b',['traps','lats','lowb']],'Arms':['f',['bi','fore']],'Legs':['f',['quads','calf']],'All':['f',['chest','abs','delts','bi','quads']]};
+function bodyMap(view, hot) {
+  const H = r => hot.includes(r) ? 'var(--mus)' : 'var(--bodyc)', B = 'var(--bodyc)';
+  let g = '<circle cx="30" cy="10" r="6.5" fill="' + B + '"/><rect x="26.5" y="15.5" width="7" height="5" rx="2" fill="' + B + '"/>' +
+    '<ellipse cx="11" cy="55" rx="3" ry="8.5" fill="' + H('fore') + '"/><ellipse cx="49" cy="55" rx="3" ry="8.5" fill="' + H('fore') + '"/>' +
+    '<path d="M19 53h22l-1 9H20z" fill="' + B + '"/>' +
+    '<ellipse cx="24" cy="97" rx="4" ry="10" fill="' + H('calf') + '"/><ellipse cx="36" cy="97" rx="4" ry="10" fill="' + H('calf') + '"/>' +
+    '<ellipse cx="23.5" cy="111" rx="4" ry="2.2" fill="' + B + '"/><ellipse cx="36.5" cy="111" rx="4" ry="2.2" fill="' + B + '"/>' +
+    '<ellipse cx="17" cy="25.5" rx="5.2" ry="4.8" fill="' + H('delts') + '"/><ellipse cx="43" cy="25.5" rx="5.2" ry="4.8" fill="' + H('delts') + '"/>';
+  if (view === 'f') g += '<rect x="19" y="21.5" width="10.6" height="11" rx="4.5" fill="' + H('chest') + '"/><rect x="30.4" y="21.5" width="10.6" height="11" rx="4.5" fill="' + H('chest') + '"/>' +
+    '<rect x="23" y="33.5" width="14" height="19" rx="3" fill="' + H('abs') + '"/><path d="M23 40h14M23 46h14M30 34v18" stroke="var(--lav,#fff)" stroke-width=".9"/>' +
+    '<rect x="18.8" y="34" width="3.6" height="17" rx="1.6" fill="' + H('obl') + '"/><rect x="37.6" y="34" width="3.6" height="17" rx="1.6" fill="' + H('obl') + '"/>' +
+    '<ellipse cx="13" cy="38" rx="3.7" ry="8" fill="' + H('bi') + '"/><ellipse cx="47" cy="38" rx="3.7" ry="8" fill="' + H('bi') + '"/>' +
+    '<ellipse cx="24.5" cy="75" rx="5.6" ry="13" fill="' + H('quads') + '"/><ellipse cx="35.5" cy="75" rx="5.6" ry="13" fill="' + H('quads') + '"/>';
+  else g += '<path d="M21 21h18l-2 9H23z" fill="' + H('traps') + '"/>' +
+    '<path d="M19.5 30h9.8v16h-5.5c-2.5-4-4.3-10-4.3-16z" fill="' + H('lats') + '"/><path d="M40.5 30h-9.8v16h5.5c2.5-4 4.3-10 4.3-16z" fill="' + H('lats') + '"/>' +
+    '<rect x="24" y="46.5" width="12" height="6.5" rx="2" fill="' + H('lowb') + '"/>' +
+    '<ellipse cx="13" cy="38" rx="3.7" ry="8" fill="' + H('tri') + '"/><ellipse cx="47" cy="38" rx="3.7" ry="8" fill="' + H('tri') + '"/>' +
+    '<ellipse cx="25" cy="61" rx="5.8" ry="5.8" fill="' + H('glutes') + '"/><ellipse cx="35" cy="61" rx="5.8" ry="5.8" fill="' + H('glutes') + '"/>' +
+    '<ellipse cx="24.5" cy="79" rx="5" ry="11" fill="' + H('hams') + '"/><ellipse cx="35.5" cy="79" rx="5" ry="11" fill="' + H('hams') + '"/>';
+  return '<svg viewBox="0 0 60 116" aria-hidden="true">' + g + '</svg>';
+}
+const mapFor = lbl => { const m = MAPOF[lbl]; return m ? bodyMap(m[0], m[1]) : ''; };
+const musOf = it => it.kind === 'ex' ? (MUS[it.id] || it.cat) : it.cat === 'Stretch' ? 'Stretch' : it.cat === 'Morning' ? 'Mobility' : 'Warm-up';
+const CATS = ['All','Saved','Chest','Back','Shoulders','Arms','Abs','Legs','Morning','Warm-up','Stretch'];
+const CATIC = {Saved:'🔖', Morning:'☀️', 'Warm-up':'🔥', Stretch:'🧘'};
 let libCat = 'All';
+const favs = () => (state.favs = Array.isArray(state.favs) ? state.favs : []);
+const BM = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
 function drawLibrary() {
-  $('libChips').innerHTML = CATS.map(c => '<button type="button" class="chip' + (c === libCat ? ' on' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (c === libCat) + '">' + esc(c) + '</button>').join('');
-  const q = $('libQ').value.trim().toLowerCase();
-  const items = LIB.filter(it => (libCat === 'All' || it.cat === libCat) && (!q || it.x.n.toLowerCase().includes(q)));
-  $('libGrid').innerHTML = items.length ? items.map((it, i) => '<button type="button" class="libcard" data-lib="' + LIB.indexOf(it) + '">' +
-    (REDUCE ? svgOf(it.x.s) : animSvg(it.x)) + '<span class="libn">' + esc(it.x.n) + '</span><span class="libt">' + esc(it.cat + ' · ' + (it.kind === 'ex' ? it.x.r : it.x.d)) + '</span></button>').join('') : '<p class="note">No moves match.</p>';
+  $('libChips').innerHTML = CATS.map(c => '<button type="button" class="mtile' + (c === libCat ? ' on' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (c === libCat) + '">' +
+    (CATIC[c] ? '<span class="ic" aria-hidden="true">' + CATIC[c] + '</span>' : mapFor(c === 'Abs' ? 'Core' : c)) + '<span>' + esc(c) + '</span></button>').join('');
+  $('libSavedBtn').setAttribute('aria-pressed', String(libCat === 'Saved'));
+  const q = $('libQ').value.trim().toLowerCase(), fv = favs();
+  const items = LIB.filter(it => (libCat === 'All' || (libCat === 'Saved' ? fv.includes(it.id) : it.cat === libCat)) && (!q || (it.x.n + ' ' + musOf(it)).toLowerCase().includes(q)));
+  $('libGrid').innerHTML = items.length ? items.map(it => { const i = LIB.indexOf(it), on = fv.includes(it.id), m = musOf(it);
+    return '<div class="lcard" data-lib="' + i + '">' +
+      '<div class="lfig">' + (REDUCE ? svgOf(it.x.s) : animSvg(it.x)) + '</div>' +
+      '<button type="button" class="lbm" data-fav="' + esc(it.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from saved' : 'Save') + ' ' + esc(it.x.n) + '">' + BM + '</button>' +
+      '<button type="button" class="lq" data-lib="' + i + '" aria-label="How to do ' + esc(it.x.n) + '">?</button>' +
+      (MAPOF[m] ? '<div class="lmap">' + mapFor(m) + '</div>' : '') +
+      '<button type="button" class="ltxt" data-lib="' + i + '"><b>' + esc(it.x.n) + '</b><span>' + esc(m) + '</span></button></div>'; }).join('')
+    : '<p class="note">' + (libCat === 'Saved' ? 'Nothing saved yet. Tap the bookmark on any move.' : 'No moves match.') + '</p>';
   watchAnims($('libGrid'));
 }
 function openLib(i) {
   const it = LIB[i]; if (!it) return; const x = it.x;
   const dz = it.kind === 'ex' ? daysOf(it.id) : it.days;
-  $('lmTag').textContent = it.cat + ' · ' + dz.join(', ');
+  $('lmTag').textContent = dz.join(', ');
   let h = '<h3 id="lmName" class="plh" style="margin-top:6px">' + esc(x.n) + '</h3>' +
-    '<div class="plFig">' + (REDUCE ? figs(x) : animSvg(x, 'big')) + '</div>';
+    '<div class="plFig">' + (REDUCE ? figs(x) : animSvg(x, 'big')) + '</div>' +
+    (MAPOF[musOf(it)] ? '<div class="lmbig">' + mapFor(musOf(it)) + '<div><b>' + esc(musOf(it)) + '</b><span class="note">Target muscle</span></div></div>' : '');
   if (it.kind === 'ex') {
     const sg = suggest(it.id), b = bestOf(it.id), hist = exHist(it.id), last = hist[hist.length - 1];
     h += '<div class="sug"><div class="sugT">Recommended next time</div><div class="sugV">' + esc(sugTxt(x, sg)) + '</div><div class="note">' + esc(sg.why) + '</div></div>' +
@@ -1183,8 +1247,14 @@ $('lmClose').addEventListener('click', closeLib);
 $('libModal').addEventListener('click', e => { if (e.target.id === 'libModal') closeLib(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLib(); });
 $('libChips').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { libCat = c.dataset.cat; drawLibrary(); } });
+$('libSavedBtn').addEventListener('click', () => { libCat = libCat === 'Saved' ? 'All' : 'Saved'; drawLibrary(); });
+$('libSearchBtn').addEventListener('click', () => { const q = $('libQ'), open = q.hidden; q.hidden = !open; $('libSearchBtn').setAttribute('aria-expanded', String(open)); if (open) q.focus(); else { q.value = ''; drawLibrary(); } });
 $('libQ').addEventListener('input', drawLibrary);
-$('libGrid').addEventListener('click', e => { const c = e.target.closest('[data-lib]'); if (c) openLib(Number(c.dataset.lib)); });
+$('libGrid').addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]');
+  if (f) { const fv = favs(), id = f.dataset.fav, at = fv.indexOf(id); if (at < 0) fv.push(id); else fv.splice(at, 1); save(); drawLibrary(); return; }
+  const c = e.target.closest('[data-lib]'); if (c) openLib(Number(c.dataset.lib));
+});
 function strengthLog() {
   const el = $('slog'); if (!el) return;
   const ids = Object.keys(EX).filter(id => exHist(id).length);
