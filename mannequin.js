@@ -26,13 +26,13 @@ function start() {
 
   /* ---------- scene ---------- */
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b3cf, 1.25));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb2cbcc, 1.25));
   const key = new THREE.DirectionalLight(0xffffff, 2.1);
   key.position.set(2.5, 6, 4.5); key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0008;
   Object.assign(key.shadow.camera, {left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20});
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xc9bcff, 0.9); rim.position.set(-4, 3, -3); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xbfeff2, 0.9); rim.position.set(-4, 3, -3); scene.add(rim);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({opacity: 0.16}));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(3.4, 64), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.04}));
@@ -40,12 +40,12 @@ function start() {
 
   /* ---------- materials ---------- */
   const M = {
-    body: new THREE.MeshStandardMaterial({color: 0xe6e1ee, roughness: 0.5, metalness: 0.02}),
-    joint: new THREE.MeshStandardMaterial({color: 0xb8afd3, roughness: 0.45}),
-    pad: new THREE.MeshStandardMaterial({color: 0x433d62, roughness: 0.7}),
+    body: new THREE.MeshStandardMaterial({color: 0xe3eaea, roughness: 0.5, metalness: 0.02}),
+    joint: new THREE.MeshStandardMaterial({color: 0x9fc0c3, roughness: 0.45}),
+    pad: new THREE.MeshStandardMaterial({color: 0x2f4c51, roughness: 0.7}),
     steel: new THREE.MeshStandardMaterial({color: 0x9aa0ad, roughness: 0.3, metalness: 0.85}),
-    iron: new THREE.MeshStandardMaterial({color: 0x6a4ff0, roughness: 0.38, metalness: 0.2}),
-    mat: new THREE.MeshStandardMaterial({color: 0x7b63f2, roughness: 0.9, transparent: true, opacity: 0.3}),
+    iron: new THREE.MeshStandardMaterial({color: 0x1197a3, roughness: 0.38, metalness: 0.2}),
+    mat: new THREE.MeshStandardMaterial({color: 0x5fd0d8, roughness: 0.9, transparent: true, opacity: 0.3}),
     wood: new THREE.MeshStandardMaterial({color: 0xcbb89c, roughness: 0.8}),
     bag: new THREE.MeshStandardMaterial({color: 0x3d4a5c, roughness: 0.85})
   };

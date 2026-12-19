@@ -4,9 +4,9 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {body: e.data && e.data.text()}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Weigh-in', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Rep Crew', {
     body: d.body || 'Step on the scale before breakfast, then log it.',
-    icon: 'icon-192.png', badge: 'icon-192.png', tag: 'weighin', data: {url: d.url || './?weighin=1'}
+    icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || (d.url || '').replace(/\W/g, '') || 'rc', data: {url: d.url || './?weighin=1'}
   }));
 });
 self.addEventListener('notificationclick', e => {
