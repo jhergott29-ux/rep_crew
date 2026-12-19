@@ -173,8 +173,8 @@ td.n{white-space:nowrap}
 .jbtn{margin:6px 0}
 
 /* ---------- sheets ---------- */
-#sheet,#libModal{position:fixed;inset:0;background:rgba(10,8,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
-#sheet.open,#libModal.open{display:flex;animation:fade .25s ease both}
+#sheet,#libModal,#modal{position:fixed;inset:0;background:rgba(10,8,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet.open,#libModal.open,#modal.open{display:flex;animation:fade .25s ease both}
 @keyframes fade{from{opacity:0}}
 .card{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:8px max(18px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(20,10,60,.25)}
 .open>.card{animation:rise .5s var(--spring) both}
@@ -183,7 +183,7 @@ td.n{white-space:nowrap}
 .card h3{margin:0;font-size:28px;line-height:1.05}
 .card .top{position:sticky;top:-8px;background:var(--bg);padding:10px 0 12px;z-index:1;border-bottom:1px solid var(--line)}
 .lmcard .stage{border-radius:20px;background:var(--tint);margin-top:8px}
-@media(min-width:760px){#sheet,#libModal{align-items:center}.card{border-radius:28px}}
+@media(min-width:760px){#sheet,#libModal,#modal{align-items:center}.card{border-radius:28px}}
 .sug{border-radius:18px;background:var(--tint);padding:14px 16px;margin:12px 0}
 .sugT{font-size:13px;color:var(--brand);font-weight:600}
 .sugV{font:800 28px/1.1 Archivo,system-ui,sans-serif;font-stretch:65%;color:var(--brand);margin:2px 0}
@@ -341,6 +341,24 @@ mark.hl{background:none;color:inherit}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .sumgrid .tile .big-n{font-size:44px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.demoLink{display:block;margin:-6px auto 14px;border:0;background:none;color:var(--muted);font:600 14px Archivo,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+#demoBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--gold);color:#1b1300;font:700 13px Archivo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap;animation:rise .45s var(--spring) both}
+#demoBar[hidden]{display:none}
+#demoBar button{border:0;border-radius:999px;background:rgba(0,0,0,.14);color:inherit;font:inherit;padding:6px 12px;cursor:pointer}
+.demo #vToday .tophead,.demo .pl{padding-top:34px}
+.erow{display:grid;grid-template-columns:52px 1fr auto 40px;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.erow:first-of-type{border-top:0}
+.erow .lbl{color:var(--muted);font-size:13px}
+.erow button.ev{justify-self:start;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px Archivo,system-ui,sans-serif;font-stretch:75%;padding:4px 12px;cursor:pointer}
+.erow button.x,.ebtns button.x{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--away);font-size:18px;cursor:pointer}
+.erow .st0{font-size:12px;color:var(--muted)}
+.exname{font-weight:700;margin:12px 0 2px}
+.ebtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.danger{color:var(--away)!important;border-color:color-mix(in srgb,var(--away) 40%,transparent)!important}
+.keybox{display:flex;gap:8px;align-items:center;margin:8px 0}
+.keybox code{flex:1;padding:10px 12px;border-radius:12px;background:var(--tint);font:600 14px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:6px 0}
+.steps b{font-weight:700}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);z-index:60;transform:translate(-50%,-160%);background:var(--gold);color:#1b1300;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .5s var(--spring);white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}
 
@@ -403,6 +421,7 @@ mark.hl{background:none;color:inherit}
       <div id="tdStage"></div>
       <ol class="moves" id="tdMoves"></ol>
       <button type="button" class="go" id="tdGo"></button>
+      <button type="button" class="demoLink" id="tdDemo">Demo run (won't be saved)</button>
     </div>
     <div class="quick">
       <button type="button" class="qcard weigh" id="qWeigh"><span class="big-n" id="qWv">–</span><small id="qWl">Log today's weigh-in</small></button>
@@ -436,6 +455,11 @@ mark.hl{background:none;color:inherit}
         <div class="set-row"><span>Workout<small>5:30 PM weekdays, 8 AM weekends. Skips away days, rest days and days you're done.</small></span><button type="button" class="switch" data-n="workout" role="switch" aria-checked="true" aria-label="Workout reminder"></button></div>
         <div class="set-row"><span>Journal<small id="nJnote">10 PM, unless it's checked off.</small></span><button type="button" class="switch" data-n="journal" role="switch" aria-checked="true" aria-label="Journal reminder"></button></div>
       </div>
+      <h3 class="setH">Apple Health</h3>
+      <div class="set-row"><span>Health sync<small id="hkNote">Steps, active calories and weight from Health, and finished workouts to your Activity rings.</small></span><button type="button" class="btn" id="hkBtn">Set up</button></div>
+      <h3 class="setH">Your data</h3>
+      <div class="set-row"><span>Demo mode<small>For showing the app off. Anything you do while it's on is thrown away.</small></span><button type="button" class="switch" id="demoSw" role="switch" aria-checked="false" aria-label="Demo mode"></button></div>
+      <div class="set-row"><span>Edit your data<small>Fix or delete workouts, sets, weigh-ins and measurements.</small></span><button type="button" class="btn" data-open-data>Open</button></div>
       <h3 class="setH">More</h3>
       <div class="set-row"><span>Counting down to<small>Shows on Today and on the calendar.</small></span></div>
       <div class="row"><input id="goalName" type="text" maxlength="30" placeholder="e.g. the cruise" style="flex:1 1 160px"><input id="cruise" type="date" min="2024-01-01" max="2030-12-31" style="flex:1 1 150px"></div>
@@ -473,12 +497,14 @@ mark.hl{background:none;color:inherit}
     <div class="cardx"><div class="row" style="justify-content:space-between"><h3>Weight</h3><button type="button" class="btn primary" id="wBtn">Log weight</button></div><p class="delta" id="wDelta"></p><div class="chart"><svg id="wSvg" role="img" aria-label="Bodyweight with 7-day average"></svg></div><p class="note">Daily weight swings 1–3 lb with water and salt. Watch the 7-day line.</p></div>
     <div class="cardx"><div class="row" style="justify-content:space-between"><h3>Body fat estimate</h3><button type="button" class="btn" id="mBtn">Log waist + neck</button></div><p class="delta" id="bDelta"></p><div class="chart"><svg id="bSvg" role="img" aria-label="Body fat estimate over time"></svg></div>
       <details><summary>How to measure (once a week, 2 minutes)</summary><ol style="margin:6px 0;padding-left:22px"><li>Soft tape, first thing in the morning, before eating.</li><li><b>Waist:</b> at the belly button, tape level, relaxed, after breathing out.</li><li><b>Neck:</b> just below the Adam's apple, tape angled slightly down in front.</li></ol><p class="note">Uses the U.S. Navy tape formula, usually within 3–4% of a lab scan. The trend matters more than the number.</p></details></div>
+    <div class="cardx"><h3>Steps</h3><p class="delta" id="stDelta"></p><div class="chart"><svg id="stSvg" role="img" aria-label="Daily steps"></svg></div></div>
     <div class="tiles">
       <div class="tile"><span class="big-n" id="pDone">0</span><small>workouts done</small></div>
       <div class="tile"><span class="big-n" id="pBest">0</span><small>best streak</small></div>
       <div class="tile"><span class="big-n" id="mJ">0</span><small id="mJL">journal streak</small></div>
       <div class="tile"><span class="big-n" id="mAvg">–</span><small>daily checklist, last 7 days</small></div>
     </div>
+    <button type="button" class="btn big" data-open-data style="margin-top:18px">Edit your data</button>
   </section>
 </main>
 
@@ -534,6 +560,13 @@ mark.hl{background:none;color:inherit}
     <div class="wheels" id="wheels"></div>
   </div>
 </div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mdH">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><h3 id="mdH"></h3><button class="btn" id="mdClose" type="button">Close</button></div>
+    <div id="mdBody"></div>
+  </div>
+</div>
+<div id="demoBar" hidden><span>Demo mode: nothing is saved</span><button type="button" id="demoEnd">End demo</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -803,7 +836,7 @@ const clean = d => {
   const s = fresh(); d = d || {};
   if (d.away && typeof d.away === 'object') for (const k in d.away) if (/^\d{4}-\d\d-\d\d$/.test(k)) s.away[k] = 1;
   if (d.done && typeof d.done === 'object') for (const k in d.done) if (/^\d{4}-\d\d-\d\d$/.test(k) && /^[A-Z][A-Z0-9]{1,3}$/.test(String(d.done[k]))) s.done[k] = String(d.done[k]);
-  if (Array.isArray(d.weights)) s.weights = d.weights.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && isFinite(x.lb)).map(x => ({d:x.d, lb:Number(x.lb)}));
+  if (Array.isArray(d.weights)) s.weights = d.weights.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && isFinite(x.lb)).map(x => (x.src === 'h' ? {d:x.d, lb:Number(x.lb), src:'h'} : {d:x.d, lb:Number(x.lb)}));
   if (Array.isArray(d.meas)) s.meas = d.meas.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && isFinite(x.waist) && isFinite(x.neck)).map(x => ({d:x.d, waist:Number(x.waist), neck:Number(x.neck)}));
   if (isFinite(d.height) && d.height > 40) s.height = Number(d.height);
   if (typeof d.cruise === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.cruise)) s.cruise = d.cruise;
@@ -832,6 +865,9 @@ const clean = d => {
   }
   if (d.dur && typeof d.dur === 'object') for (const k in d.dur) if (/^\d{4}-\d\d-\d\d$/.test(k) && isFinite(d.dur[k]) && d.dur[k] > 0 && d.dur[k] < 36000) s.dur[k] = Math.round(d.dur[k]);
   if (d.journal === false) s.journal = false;
+  if (typeof d.healthKey === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(d.healthKey)) s.healthKey = d.healthKey;
+  if (d.hkWork === true) s.hkWork = true;
+  if (d.hkSkip && typeof d.hkSkip === 'object') { s.hkSkip = {}; for (const k in d.hkSkip) if (/^\d{4}-\d\d-\d\d$/.test(k)) s.hkSkip[k] = 1; }
   if (d.notif && typeof d.notif === 'object') { s.notif = {}; ['weigh','workout','journal'].forEach(n => { if (d.notif[n] === false) s.notif[n] = false; }); }
   if (typeof d.gear === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.gear)) s.gear = d.gear;
   const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v < 2000) ? v : null;
@@ -851,8 +887,9 @@ const LSK = () => 'repcrew:' + (window.ME ? ME.name : 'local');
 
 
 /* ---------- private sync: your own backup, no sharing ---------- */
-let writing = Promise.resolve(), saveT = null;
+let writing = Promise.resolve(), saveT = null, DEMO = null;
 const save = () => {
+  if (DEMO) return; // demo mode: nothing leaves memory
   try { localStorage.setItem(LSK(), JSON.stringify(state)); } catch (e) {}
   if (!window.SB || !window.ME) return;
   clearTimeout(saveT);
@@ -1222,6 +1259,7 @@ function drawToday() {
   go.className = 'go' + (done ? ' ghost' : '');
   if (train) { go.innerHTML = done ? 'Workout done. Go again?' : play + 'Start workout'; go.dataset.act = 'w'; }
   else { go.innerHTML = c[ROUT.morning.items[ROUT.morning.items.length - 1].id] ? 'Morning routine done' : play + 'Start morning routine'; go.dataset.act = 'r'; go.className = 'go' + (c[ROUT.morning.items[0].id] ? ' ghost' : ''); }
+  $('tdDemo').hidden = !train || !!DEMO;
   watchAnims($('tdStage'));
 }
 $('tdMoves').addEventListener('click', e => { const li = e.target.closest('[data-mv]'); if (!li) return; tdSel = Number(li.dataset.mv); drawToday(); });
@@ -1243,7 +1281,7 @@ function openWeigh() {
 /* ---------- workout player: running clock, rest that doesn't stop it, wheel inputs ---------- */
 let PL = null, clockIv = null, restIv = null, restEnd = 0, restTotal = 0, actx = null;
 const LIVE = 'rcLive';
-const keepLive = () => { try { if (PL && !PL.summary) localStorage.setItem(LIVE, JSON.stringify({mode: PL.mode, k: PL.k, rid: PL.rid, i: PL.i, t0: PL.t0})); else localStorage.removeItem(LIVE); } catch (e) {} };
+const keepLive = () => { if (DEMO) return; try { if (PL && !PL.summary) localStorage.setItem(LIVE, JSON.stringify({mode: PL.mode, k: PL.k, rid: PL.rid, i: PL.i, t0: PL.t0})); else localStorage.removeItem(LIVE); } catch (e) {} };
 function openPlayer(fromEl) {
   const pl = $('player');
   if (fromEl && !REDUCE) {
@@ -1337,6 +1375,7 @@ function drawSummary() {
     '<div class="sumgrid"><div class="tile"><span class="big-n" id="sumT">' + fmtClock(secs) + '</span><small>total time</small></div><div class="tile"><span class="big-n" id="sumS">0</span><small>sets</small></div>' +
     '<div class="tile"><span class="big-n" id="sumV">0</span><small>pounds moved</small></div><div class="tile"><span class="big-n" id="sumP">0</span><small>' + (pbs.length === 1 ? 'new record' : 'new records') + '</small></div></div>' +
     (pbs.length ? '<p>Records: ' + pbs.map(id => esc(EX[id].n)).join(', ') + '.</p>' : '<p class="note">Beat a weight from a past session to set a record.</p>') +
+    (state.hkWork && !DEMO ? '<a class="btn big" href="' + hkLink(secs) + '">Add to Apple Health</a>' : '') +
     '<button class="btn primary big" type="button" data-routine="cool" data-k="' + esc(k) + '">Start the cool-down</button></div>';
   countUp($('sumS'), sets); countUp($('sumV'), vol, nf); countUp($('sumP'), pbs.length);
   confetti();
@@ -1365,7 +1404,8 @@ function go(step) {
 function closePlayer() {
   $('player').classList.remove('open'); document.documentElement.style.overflow = '';
   clearInterval(clockIv); clearRest();
-  const k = PL && PL.k; PL = null; keepLive(); render(); drawRoutines();
+  const k = PL && PL.k, demoAuto = PL && PL.demoAuto; PL = null; keepLive(); render(); drawRoutines();
+  if (demoAuto) { demoOff(); return; }
   if (cur && cur.k === k) openSheet(cur.d, cur.k);
 }
 /* rest sheet: its own countdown, the workout clock keeps going */
@@ -1731,7 +1771,7 @@ function habitStats() {
 }
 function drawProgress() {
   $('progSince').textContent = 'Since ' + MON[START.getMonth()] + ' ' + START.getDate();
-  drawHighlights(); drawGoals(); drawStrength(); drawConsistency(); drawBodyCharts(); habitStats();
+  drawHighlights(); drawGoals(); drawStrength(); drawConsistency(); drawBodyCharts(); drawSteps(); habitStats();
   countUp($('pDone'), Object.keys(state.done).length); countUp($('pBest'), streaks().best);
 }
 $('wBtn').addEventListener('click', openWeigh);
@@ -1883,6 +1923,158 @@ $('editPlan').addEventListener('click', () => { draft = null; showOnb('level'); 
 
 
 
+/* ---------- generic modal ---------- */
+function openModal(title, html) { $('mdH').textContent = title; $('mdBody').innerHTML = html; $('modal').classList.add('open'); $('mdClose').focus(); }
+const closeModal = () => { $('modal').classList.remove('open'); MD = null; };
+let MD = null;
+$('mdClose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modal').classList.contains('open')) closeModal(); });
+
+/* ---------- demo mode: a throwaway copy of your data ---------- */
+function demoOn() {
+  if (DEMO) return;
+  DEMO = JSON.parse(JSON.stringify(state));
+  document.documentElement.classList.add('demo'); $('demoBar').hidden = false;
+  $('demoSw').setAttribute('aria-checked', 'true');
+}
+function demoOff() {
+  if (!DEMO) return;
+  if (PL) { clearInterval(clockIv); clearRest(); $('player').classList.remove('open'); document.documentElement.style.overflow = ''; PL = null; }
+  state = DEMO; DEMO = null;
+  document.documentElement.classList.remove('demo'); $('demoBar').hidden = true;
+  $('demoSw').setAttribute('aria-checked', 'false');
+  render(); syncInputs(); drawRoutines(); if (curTab === 'prog') drawProgress();
+  toast('Demo ended. Nothing was saved.');
+}
+$('demoSw').addEventListener('click', () => { if (DEMO) demoOff(); else { demoOn(); toast('Demo mode on. Nothing you do is saved.'); } });
+$('demoEnd').addEventListener('click', demoOff);
+$('tdDemo').addEventListener('click', () => { demoOn(); startWorkout(key(today), $('tdDemo')); if (PL) PL.demoAuto = true; });
+
+/* ---------- data editor ---------- */
+const dayName = k => { const d = parse(k); return DOWL[(d.getDay() + 6) % 7] + ' ' + short(d); };
+function drawData() {
+  MD = 'data';
+  const ks = [...new Set(Object.keys(state.done).concat(Object.keys(state.logs)))].sort().reverse();
+  let h = DEMO ? '<p class="note">You’re in demo mode, so changes here are thrown away too.</p>' : '<p class="note">Changes save right away. Deleting can’t be undone.</p>';
+  h += '<h2 class="sec" style="margin-top:14px">Workouts</h2>';
+  if (!ks.length) h += '<p class="note">No workouts yet.</p>';
+  ks.forEach(k => {
+    const lg = state.logs[k] || {}, ids = Object.keys(lg), t = state.done[k] || (PLAN[k] && PLAN[k].t), sets = ids.reduce((a, id) => a + lg[id].filter(z => z.d).length, 0);
+    const dur = state.dur && state.dur[k] ? fmtClock(state.dur[k]) : null;
+    h += '<details class="sec"><summary><span class="st"><b>' + esc(dayName(k)) + (t && S[t] ? ', ' + esc(S[t].n) : '') + '</b><span class="note">' + (state.done[k] ? 'Marked done' : 'Not marked done') + ', ' + sets + ' sets logged' + (dur ? ', ' + dur : '') + '</span></span><span class="cnt">' + sets + '</span></summary>';
+    ids.forEach(id => {
+      const x = EX[id]; if (!x) return;
+      h += '<div class="exname">' + esc(x.n) + '</div>';
+      lg[id].forEach((z, j) => {
+        h += '<div class="erow"><span class="lbl">Set ' + (j + 1) + '</span><button type="button" class="ev" data-es="' + k + '|' + id + '|' + j + '">' + esc(z.w != null || z.r != null ? fmtSet(x, z) : 'empty') + '</button><span class="st0">' + (z.d ? 'done' : 'not done') + '</span><button type="button" class="x" data-dset="' + k + '|' + id + '|' + j + '" aria-label="Delete set ' + (j + 1) + ' of ' + esc(x.n) + '">✕</button></div>';
+      });
+    });
+    h += '<div class="ebtns">' + (state.done[k] ? '<button type="button" class="btn" data-undone="' + k + '">Unmark done</button>' : '<button type="button" class="btn" data-markdone="' + k + '">Mark done</button>') + '<button type="button" class="btn danger" data-delw="' + k + '">Delete this workout</button></div></details>';
+  });
+  h += '<h2 class="sec">Weigh-ins</h2>';
+  if (!state.weights.length) h += '<p class="note">None yet.</p>';
+  state.weights.slice().reverse().forEach(w => { h += '<div class="erow"><span class="lbl">' + esc(short(parse(w.d))) + '</span><button type="button" class="ev" data-ew="' + w.d + '">' + fmtLb(w.lb) + ' lb</button><span class="st0">' + (w.src === 'h' ? 'from Health' : '') + '</span><button type="button" class="x" data-dw="' + w.d + '" aria-label="Delete weigh-in ' + esc(short(parse(w.d))) + '">✕</button></div>'; });
+  h += '<h2 class="sec">Waist and neck</h2>';
+  if (!state.meas.length) h += '<p class="note">None yet.</p>';
+  state.meas.slice().reverse().forEach(m => { h += '<div class="erow"><span class="lbl">' + esc(short(parse(m.d))) + '</span><span>Waist ' + m.waist + ', neck ' + m.neck + ' in</span><span></span><button type="button" class="x" data-dm="' + m.d + '" aria-label="Delete measurement ' + esc(short(parse(m.d))) + '">✕</button></div>'; });
+  h += '<h2 class="sec">Everything else</h2><div class="ebtns"><button type="button" class="btn danger" data-clearchecks>Clear all checklist ticks</button></div>';
+  const open = [...$('mdBody').querySelectorAll('details[open] [data-delw]')].map(b => b.dataset.delw);
+  openModal('Edit your data', h);
+  open.forEach(k => { const b = $('mdBody').querySelector('[data-delw="' + k + '"]'); if (b) b.closest('details').open = true; });
+}
+const afterEdit = () => { save(); render(); drawRoutines(); if (curTab === 'prog') drawProgress(); if (MD === 'data') drawData(); };
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-open-data]')) drawData(); });
+$('mdBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || MD !== 'data') return;
+  const d = b.dataset;
+  if (d.es) {
+    const [k, id, j] = d.es.split('|'), z = state.logs[k][id][+j], x = EX[id], time = isTime(x);
+    openPicker({title: x.n + ', set ' + (+j + 1), cols: [{vals: rangeOf(0, 150, 2.5), val: z.w || 0, unit: 'lb', label: 'Pounds'}, {vals: time ? rangeOf(5, 300, 5) : rangeOf(1, 50, 1), val: z.r || (time ? 30 : 10), unit: time ? 'sec' : 'reps', label: time ? 'Seconds' : 'Reps'}],
+      onDone: ([w, r]) => { z.w = w || null; z.r = r; z.d = 1; afterEdit(); }});
+  } else if (d.dset) {
+    const [k, id, j] = d.dset.split('|'); state.logs[k][id].splice(+j, 1);
+    if (!state.logs[k][id].length) delete state.logs[k][id];
+    if (!Object.keys(state.logs[k]).length) delete state.logs[k];
+    afterEdit();
+  } else if (d.delw) {
+    const k = d.delw;
+    if (!confirm('Delete ' + dayName(k) + '? This removes its sets, its time and the done mark.')) return;
+    delete state.logs[k]; delete state.done[k]; if (state.dur) delete state.dur[k];
+    if (state.checks[k]) { Object.keys(state.checks[k]).forEach(c => { if (c.startsWith('x-')) delete state.checks[k][c]; }); if (!Object.keys(state.checks[k]).length) delete state.checks[k]; }
+    afterEdit(); toast('Workout deleted');
+  } else if (d.undone) { delete state.done[d.undone]; afterEdit(); }
+  else if (d.markdone) { const p = PLAN[d.markdone]; state.done[d.markdone] = p && isTrain(p.t) ? p.t : 'AC'; afterEdit(); }
+  else if (d.ew) {
+    const w = state.weights.find(q => q.d === d.ew);
+    openPicker({title: 'Weigh-in, ' + short(parse(w.d)), cols: [{vals: rangeOf(80, 320, 1), val: Math.floor(w.lb), label: 'Pounds'}, {vals: rangeOf(0, 9, 1), val: Math.round((w.lb - Math.floor(w.lb)) * 10), fmt: v => '.' + v, unit: 'lb', label: 'Tenths'}],
+      onDone: ([a, c]) => { w.lb = Math.round((a + c / 10) * 10) / 10; delete w.src; afterEdit(); stats(); }});
+  } else if (d.dw) { state.weights = state.weights.filter(q => q.d !== d.dw); if (HEALTH[d.dw]) state.hkSkip = Object.assign(state.hkSkip || {}, {[d.dw]: 1}); afterEdit(); stats(); }
+  else if (d.dm) { state.meas = state.meas.filter(q => q.d !== d.dm); afterEdit(); }
+  else if (d.clearchecks != null) { if (confirm('Clear every checklist tick on every day? Workouts and logs stay.')) { state.checks = {}; afterEdit(); } }
+});
+
+/* ---------- Apple Health bridge (through Shortcuts) ---------- */
+let HEALTH = {};
+const HK_FN = () => (CFG ? CFG.url : '') + '/functions/v1/health';
+const SC_LOG = 'Rep Crew Log Workout', SC_SYNC = 'Rep Crew Health Sync';
+async function loadHealth() {
+  if (!window.SB || !window.ME) return;
+  try {
+    const r = await SB.from('health_daily').select('d,steps,kcal,weight').gte('d', key(addD(today, -90)));
+    if (r.error || !Array.isArray(r.data)) return;
+    HEALTH = {}; r.data.forEach(x => { HEALTH[x.d] = x; });
+    let add = false; const skip = state.hkSkip || {};
+    r.data.forEach(x => { if (x.weight > 60 && x.weight < 500 && !skip[x.d] && !state.weights.some(w => w.d === x.d)) { state.weights.push({d: x.d, lb: Math.round(x.weight * 10) / 10, src: 'h'}); add = true; } });
+    if (add) { state.weights.sort((a, b) => a.d < b.d ? -1 : 1); save(); stats(); }
+    hkNote(); if (curTab === 'prog') drawProgress();
+  } catch (e) {}
+}
+function hkNote() {
+  const ds = Object.keys(HEALTH).sort(), last = ds[ds.length - 1];
+  $('hkNote').textContent = last ? 'Last sync: ' + short(parse(last)) + (HEALTH[last].steps != null ? ', ' + nf(HEALTH[last].steps) + ' steps' : '') + '.' + (state.hkWork ? ' Workouts go to your rings.' : '') : 'Steps, active calories and weight from Health, and finished workouts to your Activity rings.';
+  $('hkBtn').textContent = state.healthKey ? 'Settings' : 'Set up';
+}
+function drawSteps() {
+  const days = []; for (let i = 13; i >= 0; i--) days.push(key(addD(today, -i)));
+  const rows = days.map(k => HEALTH[k] ? HEALTH[k].steps : null);
+  if (!rows.some(v => v != null)) { $('stDelta').textContent = 'Connect Apple Health in Plan → Settings to see your steps here.'; barChart($('stSvg'), [], {empty: 'No steps synced yet.'}); return; }
+  const wk = rows.slice(-7).filter(v => v != null), av = wk.length ? wk.reduce((a, b) => a + b, 0) / wk.length : 0;
+  $('stDelta').innerHTML = '<b>' + nf(av) + '</b> a day over the last week. Gold bars hit 8,000.';
+  barChart($('stSvg'), days.map((k, i) => ({v: rows[i], label: i % 2 === 1 || i === 13 ? String(parse(k).getDate()) : '', hi: rows[i] >= 8000, cur: i === 13})), {fmt: v => v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v) + '', goal: 8000});
+}
+function openHealth() {
+  if (!window.ME) { toast('Sign in first'); return; }
+  if (!state.healthKey) { const a = new Uint8Array(18); crypto.getRandomValues(a); state.healthKey = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); save(); }
+  MD = 'health';
+  const k = state.healthKey;
+  openModal('Apple Health', '<p>iPhone doesn’t let web apps read Health directly, so two Shortcuts do the hand-off. Build them once in the Shortcuts app (about 5 minutes each).</p>' +
+    '<h2 class="sec" style="margin-top:12px">Your sync key</h2><p class="note">Paste this into the first Shortcut. It only lets the Shortcut add Health numbers to your account.</p>' +
+    '<div class="keybox"><code id="hkKey">' + esc(k) + '</code><button type="button" class="btn" data-copy="' + esc(k) + '">Copy</button></div>' +
+    '<div class="keybox"><code>' + esc(HK_FN()) + '</code><button type="button" class="btn" data-copy="' + esc(HK_FN()) + '">Copy URL</button></div>' +
+    '<h2 class="sec">1. Steps, calories and weight into Rep Crew</h2><p class="note">New Shortcut named <b>' + SC_SYNC + '</b>, with these actions in order:</p><ol class="steps">' +
+    '<li><b>Find Health Samples</b>: Type is Steps, Start Date is Today. Then <b>Calculate Statistics</b>: Sum.</li>' +
+    '<li><b>Find Health Samples</b>: Type is Active Energy, Start Date is Today. Then <b>Calculate Statistics</b>: Sum.</li>' +
+    '<li><b>Find Health Samples</b>: Type is Weight, Start Date is Today, Sort by Start Date, Latest First, Limit 1.</li>' +
+    '<li><b>Format Date</b>: Current Date, Custom, <b>yyyy-MM-dd</b>.</li>' +
+    '<li><b>Get Contents of URL</b>: paste the URL above. Method <b>POST</b>, Request Body <b>JSON</b>, with fields <b>key</b> (Text: your sync key), <b>d</b> (Formatted Date), <b>steps</b> (first Statistics), <b>kcal</b> (second Statistics), <b>weight</b> (Health Samples).</li></ol>' +
+    '<p class="note">Then Automation tab → New Automation → Time of Day, 9:30 PM, Daily → Run Immediately → pick this Shortcut. Run it once by hand to test; this page shows the last sync.</p>' +
+    '<h2 class="sec">2. Finished workouts into your Activity rings</h2><p class="note">New Shortcut named exactly <b>' + SC_LOG + '</b>:</p><ol class="steps">' +
+    '<li>In the Shortcut’s details (ⓘ), turn on receiving <b>Text</b> as input.</li>' +
+    '<li><b>Get Numbers from Input</b>: Shortcut Input. That’s the workout length in minutes.</li>' +
+    '<li><b>Calculate</b>: Numbers × 5 (a rough calorie estimate for lifting at your size).</li>' +
+    '<li><b>Log Workout</b>: Type Traditional Strength Training, Duration = Numbers minutes, Calories = Calculation Result.</li></ol>' +
+    '<div class="set-row" style="margin-top:10px"><span>Show “Add to Apple Health” after workouts<small>One tap on the summary screen runs this Shortcut.</small></span><button type="button" class="switch" id="hkWorkSw" role="switch" aria-checked="' + !!state.hkWork + '" aria-label="Show Add to Apple Health after workouts"></button></div>');
+}
+$('hkBtn').addEventListener('click', openHealth);
+$('mdBody').addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = 'Copied'; setTimeout(() => { c.textContent = c.dataset.copy.startsWith('http') ? 'Copy URL' : 'Copy'; }, 1500); }).catch(() => {}); return; }
+  if (e.target.closest('#hkWorkSw')) { state.hkWork = !state.hkWork; e.target.closest('#hkWorkSw').setAttribute('aria-checked', String(state.hkWork)); save(); hkNote(); }
+});
+const hkLink = secs => 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC_LOG) + '&input=text&text=' + Math.max(1, Math.round(secs / 60));
+
+
 /* ---------- settings ---------- */
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 const syncInputs = () => {
@@ -1979,6 +2171,7 @@ async function enter(user) {
   state = clean(data || {});
   if (!state.profile) { draft = null; start(); showOnb('level'); return; }
   hideOnb(); start(); if (!data) save();
+  loadHealth();
 }
 function start() {
   applyStart(); render(); syncInputs(); drawRoutines(); drawLibrary();
@@ -1986,7 +2179,7 @@ function start() {
   setTab(t, false);
   $('saveNote').textContent = window.ME ? 'Signed in as ' + ME.name + '. Every change backs up to your account.' : 'Saved on this phone only.';
   $('signOut').hidden = !window.ME;
-  pushStatus();
+  pushStatus(); hkNote();
   const q = new URLSearchParams(location.search);
   if (window.ME || !CFG) {
     if (q.get('weighin') === '1') { history.replaceState(null, '', location.pathname); setTimeout(openWeigh, 350); }
