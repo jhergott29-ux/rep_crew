@@ -1,21 +1,15 @@
 # Rep Crew
 
-Workout plans, streaks and a crew leaderboard. One static page (GitHub Pages) plus a free Supabase database.
+Jack's training app: today's workout with 3D demos, a workout player with a running clock,
+a calendar plan, an exercise library, and a progress page with goals and trends.
+Static site on GitHub Pages; private backup in Supabase (sign in once with username + PIN).
 
-## Setup (about 10 minutes, once)
+## Files
+- `index.html` the app
+- `mannequin.js` 3D exercise figures (three.js), posed from the same keyframes as the 2D fallbacks
+- `sw.js` service worker that shows the weigh-in notification
+- `config.js` Supabase URL, publishable key and VAPID public key (all safe to be public)
+- `setup.sql` original tables (trackers, board), `setup-push.sql` the push_subs table
+- `supabase/functions/weighin-push/` the edge function that sends the 6:30 AM reminder
 
-1. **Supabase**: sign up free at supabase.com → New project (any name, save the DB password somewhere).
-2. **SQL Editor** → New query → paste all of `setup.sql` → Run.
-3. **Authentication → Sign In / Providers → Email**: turn **off** "Confirm email". (Usernames become `name@repcrew.app` behind the scenes; no emails are ever sent.)
-4. **Project Settings → API**: copy the Project URL and the `anon` `public` key into `config.js`.
-5. **GitHub**: Settings → Pages → Source: Deploy from a branch → `main` / root → Save. The app lives at `https://<you>.github.io/<repo>/`.
-
-## Moving your old tracker data in
-Old tracker → Settings → **Copy my data for Rep Crew**. Then in Rep Crew → Settings → **Import data** → paste.
-
-## How scoring works
-- **Streak**: planned workouts in a row with none missed. Rest days, away days and extra unplanned workouts don't count either way.
-- **This week %**: planned workouts done ÷ planned workouts due so far this week. Everyone is measured against their own plan, so a 3-day beginner and a 6-day lifter are on equal footing.
-- The leaderboard only ever sees username, level, streak and %. Weights, body stats and journal stay private (enforced by row-level security).
-
-Note: a 4-digit PIN is fine for a friends' workout app, not for anything sensitive.
+The VAPID private key and cron secret live only in Supabase secrets, never in this repo.

@@ -1,0 +1,261 @@
+// 3D mannequin demos. Poses come from the same 2D keyframes the app already uses
+// (side view, 140×100 box, floor at y=88); this file lifts them into 3D, adds depth
+// for left/right limbs, rebuilds the equipment and renders with one shared WebGL renderer.
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const FIG = window.FIG;
+if (FIG && !FIG.REDUCE) start();
+
+function start() {
+  let probe;
+  try { probe = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); } catch (e) { return; }
+  const css = getComputedStyle(document.documentElement);
+  const col = (v, d) => (css.getPropertyValue(v) || '').trim() || d;
+
+  /* ---------- renderers: one for thumbnails, one for large stages ---------- */
+  const mk = (w, h, shadow) => {
+    const r = shadow === 'probe' ? probe : new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setSize(w, h, false);
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    return r;
+  };
+  const R = {thumb: mk(320, 228, 'probe'), big: mk(720, 514)};
+  R.thumb.domElement.style.display = 'none';
+
+  /* ---------- scene ---------- */
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b3cf, 1.25));
+  const key = new THREE.DirectionalLight(0xffffff, 2.1);
+  key.position.set(2.5, 6, 4.5); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0008;
+  Object.assign(key.shadow.camera, {left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20});
+  scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight(0xc9bcff, 0.9); rim.position.set(-4, 3, -3); scene.add(rim);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({opacity: 0.16}));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(3.4, 64), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.04}));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = 0.002; scene.add(disc);
+
+  /* ---------- materials ---------- */
+  const M = {
+    body: new THREE.MeshStandardMaterial({color: 0xe6e1ee, roughness: 0.5, metalness: 0.02}),
+    joint: new THREE.MeshStandardMaterial({color: 0xb8afd3, roughness: 0.45}),
+    pad: new THREE.MeshStandardMaterial({color: 0x433d62, roughness: 0.7}),
+    steel: new THREE.MeshStandardMaterial({color: 0x9aa0ad, roughness: 0.3, metalness: 0.85}),
+    iron: new THREE.MeshStandardMaterial({color: 0x6a4ff0, roughness: 0.38, metalness: 0.2}),
+    mat: new THREE.MeshStandardMaterial({color: 0x7b63f2, roughness: 0.9, transparent: true, opacity: 0.3}),
+    wood: new THREE.MeshStandardMaterial({color: 0xcbb89c, roughness: 0.8}),
+    bag: new THREE.MeshStandardMaterial({color: 0x3d4a5c, roughness: 0.85})
+  };
+  const sh = m => { m.castShadow = true; return m; };
+
+  /* ---------- rig ---------- */
+  const UP = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
+  const seg = (r0, r1, mat, sx = 1, sz = 1, k = 1.3) => { const g = new THREE.CylinderGeometry(r1 * k, r0 * k, 1, 20, 1); const m = sh(new THREE.Mesh(g, mat)); m.userData.s = [sx, sz]; scene.add(m); return m; };
+  const ball = (r, mat, sx = 1, sy = 1, sz = 1, k = 1.28) => { const m = sh(new THREE.Mesh(new THREE.SphereGeometry(r * k, 24, 16), mat)); m.scale.set(sx, sy, sz); scene.add(m); return m; };
+  const rig = {
+    head: ball(0.27, M.body, 1, 1.13, 0.95, 1), neck: seg(0.075, 0.07, M.joint),
+    chest: seg(0.19, 0.2, M.body, 1, 1.7), belly: seg(0.17, 0.16, M.body, 1, 1.55), pelvis: ball(0.19, M.body, 1.05, 0.85, 1.55),
+    ua: [seg(0.1, 0.085, M.body), seg(0.1, 0.085, M.body)], fa: [seg(0.08, 0.06, M.body), seg(0.08, 0.06, M.body)],
+    th: [seg(0.15, 0.115, M.body), seg(0.15, 0.115, M.body)], sn: [seg(0.11, 0.075, M.body), seg(0.11, 0.075, M.body)],
+    sJ: [ball(0.105, M.joint), ball(0.105, M.joint)], eJ: [ball(0.082, M.joint), ball(0.082, M.joint)], hJ: [ball(0.072, M.joint, 1, 1.2, 0.85), ball(0.072, M.joint, 1, 1.2, 0.85)],
+    hipJ: [ball(0.12, M.joint), ball(0.12, M.joint)], kJ: [ball(0.095, M.joint), ball(0.095, M.joint)], aJ: [ball(0.07, M.joint), ball(0.07, M.joint)],
+    foot: [sh(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.14), M.body)), sh(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.14), M.body))]
+  };
+  rig.foot.forEach(f => scene.add(f));
+  const place = (m, a, b) => {
+    tmp.subVectors(b, a); const len = Math.max(0.001, tmp.length());
+    m.position.addVectors(a, b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(UP, tmp.divideScalar(len));
+    m.scale.set(m.userData.s[0], len, m.userData.s[1]);
+  };
+  const V = (p, z = 0) => new THREE.Vector3((p[0] - 70) / 20, (88 - p[1]) / 20, z);
+  const SW = 0.43, HW = 0.2;
+  function pose(P) {
+    const S = V(P.s), Pp = V(P.p), H = V(P.h);
+    const C = P.c ? V(P.c) : S.clone().add(Pp).multiplyScalar(0.5);
+    const Mid = S.clone().multiplyScalar(0.25).add(C.clone().multiplyScalar(0.5)).add(Pp.clone().multiplyScalar(0.25));
+    const neckTop = H.clone().lerp(S, 0.55);
+    rig.head.position.copy(H); place(rig.neck, S, neckTop);
+    const chestTop = S.clone().lerp(Mid, -0.08);
+    place(rig.chest, chestTop, Mid); place(rig.belly, Mid, Pp.clone().lerp(Mid, 0.12));
+    rig.pelvis.position.copy(Pp); rig.pelvis.quaternion.copy(rig.belly.quaternion);
+    // forward direction in the side view: knees bend forward
+    const front = (() => {
+      for (const [k, f] of [['ka','fa'],['kb','fb']]) {
+        const a = P.p, b = P[f], c = P[k], cr = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+        if (Math.abs(cr) > 30) return Math.sign(cr);
+      }
+      return 1;
+    })();
+    [['ea','ha', SW], ['eb','hb', -SW]].forEach(([e, h, z], i) => {
+      const s = S.clone(); s.z = z;
+      const E = V(P[e], z * 0.97), Hh = V(P[h], z * 0.92);
+      rig.sJ[i].position.copy(s); rig.eJ[i].position.copy(E); rig.hJ[i].position.copy(Hh);
+      place(rig.ua[i], s, E); place(rig.fa[i], E, Hh);
+    });
+    [['ka','fa', HW], ['kb','fb', -HW]].forEach(([k, f], i) => {
+      const z = i ? -HW : HW, hp = Pp.clone(); hp.z = z;
+      const K = V(P[k], z), F = V(P[f], z);
+      rig.hipJ[i].position.copy(hp); rig.kJ[i].position.copy(K); rig.aJ[i].position.copy(F);
+      place(rig.th[i], hp, K); place(rig.sn[i], K, F);
+      // foot points perpendicular to the shin, toward the front
+      const d = new THREE.Vector2(F.x - K.x, F.y - K.y).normalize();
+      const fw = new THREE.Vector2(-d.y, d.x).multiplyScalar(front);
+      const ft = rig.foot[i];
+      ft.position.set(F.x + fw.x * 0.1, F.y + fw.y * 0.1, z); ft.rotation.set(0, 0, Math.atan2(fw.y, fw.x));
+    });
+  }
+
+  /* ---------- equipment ---------- */
+  const dumbbell = () => {
+    const g = new THREE.Group();
+    const bar = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 12), M.steel)); bar.rotation.x = Math.PI / 2; g.add(bar);
+    [-0.17, 0.17].forEach(z => { const pl = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 6), M.iron)); pl.rotation.x = Math.PI / 2; pl.position.z = z; g.add(pl); });
+    return g;
+  };
+  const kettlebell = () => {
+    const g = new THREE.Group();
+    const b = sh(new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), M.iron)); b.position.y = -0.12; g.add(b);
+    const hd = sh(new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 10, 24, Math.PI), M.iron)); hd.position.y = 0.0; hd.rotation.y = Math.PI / 2; g.add(hd);
+    return g;
+  };
+  const backpack = () => { const m = sh(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.38, 0.2), M.bag)); return m; };
+  const num = (s, a) => { const m = s.match(new RegExp(a + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  function staticPiece(str, g) {
+    if (/<polyline/.test(str)) {
+      const pts = str.match(/points="([^"]+)"/)[1].trim().split(/\s+/).map(p => p.split(',').map(Number));
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = V(pts[i]), b = V(pts[i + 1]), len = a.distanceTo(b) + 0.22;
+        const m = sh(new THREE.Mesh(new THREE.BoxGeometry(len, 0.17, 0.62), M.pad)); m.receiveShadow = true;
+        m.position.addVectors(a, b).multiplyScalar(0.5); m.position.y -= 0.03;
+        m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); g.add(m);
+      }
+    } else if (/<line/.test(str)) {
+      const sw = num(str, 'stroke-width'); if (sw <= 1.5) return; // floor line
+      const a = V([num(str, 'x1'), num(str, 'y1')]), b = V([num(str, 'x2'), num(str, 'y2')]);
+      const zs = sw >= 3 ? [0] : [-0.22, 0.22];
+      zs.forEach(z => { const m = seg(sw >= 3 ? 0.05 : 0.032, sw >= 3 ? 0.05 : 0.032, M.steel, 1, 1, 1); scene.remove(m); const A = a.clone(), B = b.clone(); A.z = B.z = z; place(m, A, B); g.add(m); });
+    } else if (/<rect/.test(str)) {
+      const x = num(str, 'x'), y = num(str, 'y'), w = num(str, 'width'), h = num(str, 'height');
+      if (y >= 87) { const m = new THREE.Mesh(new THREE.BoxGeometry(w / 20, 0.025, 1.3), M.mat); m.position.set((x + w / 2 - 70) / 20, 0.013, 0); m.receiveShadow = true; g.add(m); }
+      else { const m = sh(new THREE.Mesh(new THREE.BoxGeometry(w / 20, h / 20, 1.6), M.wood)); m.position.set((x + w / 2 - 70) / 20, (88 - y - h / 2) / 20, -0.4); g.add(m); }
+    } else if (/<circle/.test(str)) {
+      const c = V([num(str, 'cx'), num(str, 'cy')]), r = num(str, 'r') / 20;
+      const m = sh(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.55, 20), M.pad)); m.rotation.x = Math.PI / 2; m.position.copy(c); g.add(m);
+    }
+  }
+  const CACHE = new Map();
+  function kit(x) {
+    if (CACHE.has(x._aid)) return CACHE.get(x._aid);
+    const g = new THREE.Group(), dyn = [];
+    const s = x.s, e = x.e || x.s;
+    s.forEach((it, i) => {
+      if (typeof it === 'string') staticPiece(it, g);
+      else if (it.k === 'db' || it.k === 'kb' || it.k === 'bag') {
+        const b = e[i] && e[i].k === it.k ? e[i] : it;
+        const objs = it.k === 'db' ? [dumbbell(), dumbbell()] : [it.k === 'kb' ? kettlebell() : backpack()];
+        objs.forEach(o => g.add(o));
+        dyn.push({k: it.k, a: it, b, objs});
+      }
+    });
+    // framing: bounding box of both key poses plus equipment
+    const box = new THREE.Box3().setFromObject(g);
+    [s, e].forEach(fr => fr.forEach(it => { if (it && it.k === 'fig') Object.keys(it.P).forEach(k => { const v = V(it.P[k]); box.expandByPoint(v.clone().setZ(0.5)); box.expandByPoint(v.clone().setZ(-0.5)); }); }));
+    box.expandByPoint(new THREE.Vector3(box.min.x, 0, 0));
+    const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    const k = {g, dyn, ctr, size, figA: s.find(q => q && q.k === 'fig'), figB: e.find(q => q && q.k === 'fig')};
+    CACHE.set(x._aid, k); return k;
+  }
+  const lerp = (a, b, t) => a + (b - a) * t, lp = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  const PK = ['h','s','p','ea','ha','eb','hb','ka','fa','kb','fb'];
+  function frame(x, t) {
+    const K = kit(x);
+    const A = K.figA.P, B = (K.figB || K.figA).P, P = {};
+    PK.forEach(q => { P[q] = lp(A[q], B[q], t); });
+    if (A.c || B.c) { const mid = Q => [(Q.s[0] + Q.p[0]) / 2, (Q.s[1] + Q.p[1]) / 2]; P.c = lp(A.c || mid(A), B.c || mid(B), t); }
+    pose(P);
+    K.dyn.forEach(d => {
+      const pos = [lerp(d.a.x, d.b.x, t), lerp(d.a.y, d.b.y, t)];
+      const near = [['ha', SW * 0.92], ['hb', -SW * 0.92]].filter(([h]) => Math.hypot(P[h][0] - pos[0], P[h][1] - pos[1]) < 8);
+      if (d.k === 'db') {
+        const zs = near.length ? near.map(n => n[1]) : [0];
+        d.objs.forEach((o, i) => { o.visible = i < zs.length; if (o.visible) o.position.copy(V(pos, zs[i])); });
+      } else {
+        const z = d.k === 'kb' ? 0 : (near[0] ? near[0][1] : 0);
+        d.objs[0].position.copy(V(pos, z));
+      }
+    });
+    return K;
+  }
+
+  /* ---------- cameras ---------- */
+  const cam = new THREE.PerspectiveCamera(30, 1.4, 0.1, 60);
+  function aim(K, yaw, aspect, tight) {
+    const elev = 0.2, fov = cam.fov * Math.PI / 180;
+    const w = Math.max(K.size.x, 1.6), h = Math.max(K.size.y, 1.6);
+    const effW = Math.abs(Math.cos(yaw)) * w + Math.abs(Math.sin(yaw)) * 1.3;
+    const dist = Math.max(h / 2 / Math.tan(fov / 2), effW / 2 / Math.tan(fov / 2) / aspect) * (tight ? 1.18 : 1.3) + 1.2;
+    cam.aspect = aspect;
+    cam.position.set(K.ctr.x + Math.sin(yaw) * dist, K.ctr.y + Math.sin(elev) * dist, Math.cos(yaw) * dist);
+    cam.lookAt(K.ctr.x, K.ctr.y, 0); cam.updateProjectionMatrix();
+    key.target.position.set(K.ctr.x, 0, 0); key.position.set(K.ctr.x + 2.5, 6, 4.5);
+    disc.position.x = K.ctr.x;
+  }
+
+  /* ---------- stages ---------- */
+  const stages = new Set(), vis = new Set();
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); }), {rootMargin: '80px'});
+  function adopt(el) {
+    if (el.dataset.m3 || !FIG.AREG[el.dataset.a]) return;
+    el.dataset.m3 = '1';
+    const c = document.createElement('canvas'); c.className = 'm3c'; el.prepend(c);
+    el._c = c; el._ctx = c.getContext('2d'); el._yaw = -0.62; el._auto = true; el._t0 = performance.now() * Math.random();
+    if (el.classList.contains('big')) {
+      let sx = null, sy = 0, y0 = 0;
+      c.style.touchAction = 'pan-y';
+      c.addEventListener('pointerdown', ev => { sx = ev.clientX; sy = ev.clientY; y0 = el._yaw; el._auto = false; c.setPointerCapture(ev.pointerId); });
+      c.addEventListener('pointermove', ev => { if (sx == null) return; el._yaw = y0 + (ev.clientX - sx) / 120; });
+      const up = () => { sx = null; clearTimeout(el._rt); el._rt = setTimeout(() => { el._auto = true; }, 5000); };
+      c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    }
+    stages.add(el); io.observe(el);
+  }
+  const scan = root => (root.querySelectorAll ? root.querySelectorAll('.stage[data-a]') : []).forEach(adopt);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches && n.matches('.stage[data-a]')) adopt(n); scan(n); } }))).observe(document.body, {childList: true, subtree: true});
+  scan(document);
+  document.documentElement.classList.add('m3d');
+
+  let lastThumb = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const doThumbs = now - lastThumb > 33; if (doThumbs) lastThumb = now;
+    vis.forEach(el => {
+      if (!el.isConnected) { vis.delete(el); stages.delete(el); return; }
+      const big = el.classList.contains('big'); if (!big && !doThumbs) return;
+      const x = FIG.AREG[el.dataset.a]; if (!x || !x.s) return;
+      const r = big ? R.big : R.thumb, cw = el.clientWidth, ch = el.clientHeight; if (!cw || !ch) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (el._c.width !== Math.round(cw * dpr)) { el._c.width = Math.round(cw * dpr); el._c.height = Math.round(ch * dpr); }
+      if (big && el._auto) el._yaw += 0.0035;
+      const yaw = big ? el._yaw : -0.62 + Math.sin((now + el._t0) / 2400) * 0.22;
+      const t = FIG.phaseT(now);
+      scene.children.forEach(o => { if (o.userData.kit) o.visible = false; });
+      const K = frame(x, t);
+      if (!K.g.parent) { K.g.userData.kit = true; scene.add(K.g); }
+      K.g.visible = true;
+      const sz = r.getSize(new THREE.Vector2());
+      aim(K, yaw, sz.x / sz.y, !big);
+      r.render(scene, cam);
+      const ctx = el._ctx; ctx.clearRect(0, 0, el._c.width, el._c.height);
+      // cover-fit the render into the stage
+      const ra = sz.x / sz.y, ca = el._c.width / el._c.height;
+      let w = el._c.width, h = el._c.height, ox = 0, oy = 0;
+      if (ra > ca) { w = h * ra; ox = (el._c.width - w) / 2; } else { h = w / ra; oy = (el._c.height - h) / 2; }
+      ctx.drawImage(r.domElement, ox, oy, w, h);
+    });
+  }
+  requestAnimationFrame(loop);
+}
