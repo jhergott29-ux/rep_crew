@@ -9,7 +9,9 @@ const num = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(/,/g,
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({error: 'POST only'}, 405);
-  const b = await req.json().catch(() => null) as Record<string, unknown> | null;
+  const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
+  // accept field names in any case ("Key", "Steps"...), since Shortcuts capitalizes easily
+  const b = raw ? Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.trim().toLowerCase(), v])) : null;
   const key = String(b?.key ?? '');
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) return json({error: 'missing or bad key'}, 401);
 
