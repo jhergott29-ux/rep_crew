@@ -341,6 +341,11 @@ mark.hl{background:none;color:inherit}
 .sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .sumgrid .tile .big-n{font-size:44px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.recov{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:14.5px;line-height:1.35}
+.recov .rdot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:4px;background:var(--brand)}
+.recov.low .rdot{background:var(--gold)}.recov.high .rdot{background:#2fb37a}
+.recov b{display:block;font-size:15.5px}
+.recov small{display:block;color:var(--muted);margin-top:2px}
 .demoLink{display:block;margin:-6px auto 14px;border:0;background:none;color:var(--muted);font:600 14px Archivo,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
 #demoBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--gold);color:#1b1300;font:700 13px Archivo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap;animation:rise .45s var(--spring) both}
 #demoBar[hidden]{display:none}
@@ -416,6 +421,7 @@ mark.hl{background:none;color:inherit}
       <h1 id="tdTitle">Today</h1>
       <p class="sub" id="tdSub"></p>
       <span class="count" id="tdCount"></span>
+      <div class="recov" id="recov" hidden></div>
     </header>
     <div class="hero" id="hero">
       <div id="tdStage"></div>
@@ -497,7 +503,11 @@ mark.hl{background:none;color:inherit}
     <div class="cardx"><div class="row" style="justify-content:space-between"><h3>Weight</h3><button type="button" class="btn primary" id="wBtn">Log weight</button></div><p class="delta" id="wDelta"></p><div class="chart"><svg id="wSvg" role="img" aria-label="Bodyweight with 7-day average"></svg></div><p class="note">Daily weight swings 1–3 lb with water and salt. Watch the 7-day line.</p></div>
     <div class="cardx"><div class="row" style="justify-content:space-between"><h3>Body fat estimate</h3><button type="button" class="btn" id="mBtn">Log waist + neck</button></div><p class="delta" id="bDelta"></p><div class="chart"><svg id="bSvg" role="img" aria-label="Body fat estimate over time"></svg></div>
       <details><summary>How to measure (once a week, 2 minutes)</summary><ol style="margin:6px 0;padding-left:22px"><li>Soft tape, first thing in the morning, before eating.</li><li><b>Waist:</b> at the belly button, tape level, relaxed, after breathing out.</li><li><b>Neck:</b> just below the Adam's apple, tape angled slightly down in front.</li></ol><p class="note">Uses the U.S. Navy tape formula, usually within 3–4% of a lab scan. The trend matters more than the number.</p></details></div>
+    <h2 class="sec">Recovery and activity</h2>
+    <div class="cardx"><h3>Sleep</h3><p class="delta" id="slDelta"></p><div class="chart"><svg id="slSvg" role="img" aria-label="Hours of sleep per night"></svg></div></div>
+    <div class="cardx"><h3>Resting heart rate</h3><p class="delta" id="rhDelta"></p><div class="chart"><svg id="rhSvg" role="img" aria-label="Resting heart rate per day"></svg></div><p class="note">A resting heart rate a few beats above your usual often means poor sleep, stress or a cold coming on.</p></div>
     <div class="cardx"><h3>Steps</h3><p class="delta" id="stDelta"></p><div class="chart"><svg id="stSvg" role="img" aria-label="Daily steps"></svg></div></div>
+    <div class="cardx"><h3>Active calories and exercise minutes</h3><p class="delta" id="acDelta"></p><div class="chart"><svg id="acSvg" role="img" aria-label="Exercise minutes per day"></svg></div></div>
     <div class="tiles">
       <div class="tile"><span class="big-n" id="pDone">0</span><small>workouts done</small></div>
       <div class="tile"><span class="big-n" id="pBest">0</span><small>best streak</small></div>
@@ -1260,6 +1270,7 @@ function drawToday() {
   if (train) { go.innerHTML = done ? 'Workout done. Go again?' : play + 'Start workout'; go.dataset.act = 'w'; }
   else { go.innerHTML = c[ROUT.morning.items[ROUT.morning.items.length - 1].id] ? 'Morning routine done' : play + 'Start morning routine'; go.dataset.act = 'r'; go.className = 'go' + (c[ROUT.morning.items[0].id] ? ' ghost' : ''); }
   $('tdDemo').hidden = !train || !!DEMO;
+  drawRecovery();
   watchAnims($('tdStage'));
 }
 $('tdMoves').addEventListener('click', e => { const li = e.target.closest('[data-mv]'); if (!li) return; tdSel = Number(li.dataset.mv); drawToday(); });
@@ -2021,27 +2032,78 @@ const SC_LOG = 'Rep Crew Log Workout', SC_SYNC = 'Rep Crew Health Sync';
 async function loadHealth() {
   if (!window.SB || !window.ME) return;
   try {
-    const r = await SB.from('health_daily').select('d,steps,kcal,weight').gte('d', key(addD(today, -90)));
+    const r = await SB.from('health_daily').select('d,steps,kcal,exm,rhr,sleep,weight').gte('d', key(addD(today, -90)));
     if (r.error || !Array.isArray(r.data)) return;
     HEALTH = {}; r.data.forEach(x => { HEALTH[x.d] = x; });
     let add = false; const skip = state.hkSkip || {};
     r.data.forEach(x => { if (x.weight > 60 && x.weight < 500 && !skip[x.d] && !state.weights.some(w => w.d === x.d)) { state.weights.push({d: x.d, lb: Math.round(x.weight * 10) / 10, src: 'h'}); add = true; } });
     if (add) { state.weights.sort((a, b) => a.d < b.d ? -1 : 1); save(); stats(); }
-    hkNote(); if (curTab === 'prog') drawProgress();
+    hkNote(); drawRecovery(); if (curTab === 'prog') drawProgress();
   } catch (e) {}
 }
 function hkNote() {
   const ds = Object.keys(HEALTH).sort(), last = ds[ds.length - 1];
-  $('hkNote').textContent = last ? 'Last sync: ' + short(parse(last)) + (HEALTH[last].steps != null ? ', ' + nf(HEALTH[last].steps) + ' steps' : '') + '.' + (state.hkWork ? ' Workouts go to your rings.' : '') : 'Steps, active calories and weight from Health, and finished workouts to your Activity rings.';
+  $('hkNote').textContent = last ? 'Last sync: ' + short(parse(last)) + (HEALTH[last].sleep != null ? ', ' + (+HEALTH[last].sleep).toFixed(1) + ' h sleep' : '') + (HEALTH[last].steps != null ? ', ' + nf(HEALTH[last].steps) + ' steps' : '') + '.' + (state.hkWork ? ' Workouts go to your rings.' : '') : 'Sleep, resting heart rate, steps and exercise from your Apple Watch, and finished workouts to your rings.';
   $('hkBtn').textContent = state.healthKey ? 'Settings' : 'Set up';
 }
+const hk = (k, f) => HEALTH[k] && HEALTH[k][f] != null ? Number(HEALTH[k][f]) : null;
+const lastDays = n => { const out = []; for (let i = n - 1; i >= 0; i--) out.push(key(addD(today, -i))); return out; };
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+// Morning recovery check: last night's sleep against your 7-night average, resting HR against your 14-day average
+function recovery() {
+  const tk = key(today), sl = hk(tk, 'sleep');
+  const prev = lastDays(15).slice(0, -1);
+  const slAvg = mean(prev.slice(-7).map(k => hk(k, 'sleep')).filter(v => v != null));
+  const rDays = prev.map(k => hk(k, 'rhr')).filter(v => v != null), rBase = rDays.length >= 4 ? mean(rDays) : null;
+  const rNow = hk(tk, 'rhr') != null ? hk(tk, 'rhr') : hk(prev[prev.length - 1], 'rhr');
+  if (sl == null && rNow == null) return null;
+  const short_ = sl != null && (sl < 6 || (slAvg != null && sl < slAvg - 1)), hiHR = rNow != null && rBase != null && rNow >= rBase + 5;
+  const great = sl != null && sl >= 7.5 && (!hiHR) && (rBase == null || rNow == null || rNow <= rBase);
+  const bits = [];
+  if (sl != null) bits.push('Slept ' + sl.toFixed(1) + ' h' + (slAvg != null ? ' (your average is ' + slAvg.toFixed(1) + ')' : ''));
+  if (rNow != null) bits.push('resting heart rate ' + Math.round(rNow) + (rBase != null ? ' (usually ' + Math.round(rBase) + ')' : ''));
+  const level = short_ || hiHR ? 'low' : great ? 'high' : 'ok';
+  const head = level === 'low' ? (short_ && hiHR ? 'Short night and a high resting heart rate' : short_ ? 'Short night' : 'Resting heart rate is up') : level === 'high' ? 'Well recovered' : 'Recovery looks normal';
+  const tip = level === 'low' ? 'Do the workout, but hold today’s weights instead of adding more.' : level === 'high' ? 'Good day to push for the top of your rep range.' : 'Train as planned.';
+  return {level, head, text: bits.join(', ') + '. ' + tip};
+}
+function drawRecovery() {
+  const r = recovery(), el = $('recov');
+  if (!r || !isTrain((PLAN[key(today)] || {}).t)) { el.hidden = true; return; }
+  el.hidden = false; el.className = 'recov ' + r.level;
+  el.innerHTML = '<span class="rdot" aria-hidden="true"></span><span><b>' + esc(r.head) + '</b><small>' + esc(r.text) + '</small></span>';
+}
+const noHK = 'Connect Apple Health in Plan → Settings to see this.';
 function drawSteps() {
-  const days = []; for (let i = 13; i >= 0; i--) days.push(key(addD(today, -i)));
-  const rows = days.map(k => HEALTH[k] ? HEALTH[k].steps : null);
-  if (!rows.some(v => v != null)) { $('stDelta').textContent = 'Connect Apple Health in Plan → Settings to see your steps here.'; barChart($('stSvg'), [], {empty: 'No steps synced yet.'}); return; }
-  const wk = rows.slice(-7).filter(v => v != null), av = wk.length ? wk.reduce((a, b) => a + b, 0) / wk.length : 0;
-  $('stDelta').innerHTML = '<b>' + nf(av) + '</b> a day over the last week. Gold bars hit 8,000.';
-  barChart($('stSvg'), days.map((k, i) => ({v: rows[i], label: i % 2 === 1 || i === 13 ? String(parse(k).getDate()) : '', hi: rows[i] >= 8000, cur: i === 13})), {fmt: v => v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v) + '', goal: 8000});
+  const days = lastDays(14), lbl = k => String(parse(k).getDate());
+  // sleep
+  const sl = days.map(k => hk(k, 'sleep'));
+  if (sl.some(v => v != null)) {
+    const w = sl.slice(-7).filter(v => v != null);
+    $('slDelta').innerHTML = '<b>' + mean(w).toFixed(1) + ' h</b> a night over the last week. Gold nights hit 7.5 h.';
+    barChart($('slSvg'), days.map((k, i) => ({v: sl[i], label: lbl(k, i), hi: sl[i] >= 7.5, cur: i === 13})), {fmt: v => v.toFixed(0) + 'h', max: Math.max(9, ...sl.filter(v => v != null)), goal: 7.5});
+  } else { $('slDelta').textContent = noHK; barChart($('slSvg'), [], {empty: 'No sleep synced yet.'}); }
+  // resting heart rate
+  const rh = days.map(k => ({t: parse(k).getTime(), v: hk(k, 'rhr')})).filter(p => p.v != null);
+  if (rh.length) {
+    const first = rh[0].v, lastV = rh[rh.length - 1].v;
+    $('rhDelta').innerHTML = '<b>' + Math.round(lastV) + ' bpm</b> most recently' + (rh.length > 3 ? ', ' + (lastV - first > 0 ? '+' : '') + Math.round(lastV - first) + ' over two weeks. Lower is generally fitter.' : '.');
+    lineChart($('rhSvg'), [{pts: rh, dots: true}], {fmt: v => Math.round(v) + '', minPad: 2});
+  } else { $('rhDelta').textContent = noHK; lineChart($('rhSvg'), [], {empty: 'No heart rate synced yet.'}); }
+  // steps
+  const st = days.map(k => hk(k, 'steps'));
+  if (st.some(v => v != null)) {
+    const w = st.slice(-7).filter(v => v != null);
+    $('stDelta').innerHTML = '<b>' + nf(mean(w)) + '</b> a day over the last week. Gold bars hit 8,000.';
+    barChart($('stSvg'), days.map((k, i) => ({v: st[i], label: lbl(k, i), hi: st[i] >= 8000, cur: i === 13})), {fmt: v => v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v) + '', goal: 8000});
+  } else { $('stDelta').textContent = noHK; barChart($('stSvg'), [], {empty: 'No steps synced yet.'}); }
+  // exercise minutes + active calories
+  const ex = days.map(k => hk(k, 'exm')), kc = days.map(k => hk(k, 'kcal'));
+  if (ex.some(v => v != null) || kc.some(v => v != null)) {
+    const we = ex.slice(-7).filter(v => v != null), wk = kc.slice(-7).filter(v => v != null);
+    $('acDelta').innerHTML = (we.length ? '<b>' + Math.round(mean(we)) + ' exercise min</b> a day' : '') + (we.length && wk.length ? ' and ' : '') + (wk.length ? '<b>' + nf(mean(wk)) + ' active cal</b> a day' : '') + ' over the last week. Gold bars hit 30 minutes.';
+    barChart($('acSvg'), days.map((k, i) => ({v: ex[i], label: lbl(k, i), hi: ex[i] >= 30, cur: i === 13, top: kc[i] != null && i >= 7 ? nf(kc[i]) : ''})), {fmt: v => Math.round(v) + 'm', goal: 30});
+  } else { $('acDelta').textContent = noHK; barChart($('acSvg'), [], {empty: 'Nothing synced yet.'}); }
 }
 function openHealth() {
   if (!window.ME) { toast('Sign in first'); return; }
@@ -2052,13 +2114,14 @@ function openHealth() {
     '<h2 class="sec" style="margin-top:12px">Your sync key</h2><p class="note">Paste this into the first Shortcut. It only lets the Shortcut add Health numbers to your account.</p>' +
     '<div class="keybox"><code id="hkKey">' + esc(k) + '</code><button type="button" class="btn" data-copy="' + esc(k) + '">Copy</button></div>' +
     '<div class="keybox"><code>' + esc(HK_FN()) + '</code><button type="button" class="btn" data-copy="' + esc(HK_FN()) + '">Copy URL</button></div>' +
-    '<h2 class="sec">1. Steps, calories and weight into Rep Crew</h2><p class="note">New Shortcut named <b>' + SC_SYNC + '</b>, with these actions in order:</p><ol class="steps">' +
-    '<li><b>Find Health Samples</b>: Type is Steps, Start Date is Today. Then <b>Calculate Statistics</b>: Sum.</li>' +
-    '<li><b>Find Health Samples</b>: Type is Active Energy, Start Date is Today. Then <b>Calculate Statistics</b>: Sum.</li>' +
-    '<li><b>Find Health Samples</b>: Type is Weight, Start Date is Today, Sort by Start Date, Latest First, Limit 1.</li>' +
-    '<li><b>Format Date</b>: Current Date, Custom, <b>yyyy-MM-dd</b>.</li>' +
-    '<li><b>Get Contents of URL</b>: paste the URL above. Method <b>POST</b>, Request Body <b>JSON</b>, with fields <b>key</b> (Text: your sync key), <b>d</b> (Formatted Date), <b>steps</b> (first Statistics), <b>kcal</b> (second Statistics), <b>weight</b> (Health Samples).</li></ol>' +
-    '<p class="note">Then Automation tab → New Automation → Time of Day, 9:30 PM, Daily → Run Immediately → pick this Shortcut. Run it once by hand to test; this page shows the last sync.</p>' +
+    '<h2 class="sec">1. Sleep, heart rate and activity into Rep Crew</h2><p class="note">New Shortcut named <b>' + SC_SYNC + '</b>. Add these actions in order (search for each name at the bottom):</p><ol class="steps">' +
+    '<li><b>Find Health Samples</b>: Type <b>Steps</b>, Start Date is today. Then <b>Calculate Statistics</b>: Sum.</li>' +
+    '<li><b>Find Health Samples</b>: Type <b>Active Energy</b>, Start Date is today. Then <b>Calculate Statistics</b>: Sum.</li>' +
+    '<li><b>Find Health Samples</b>: Type <b>Exercise Minutes</b> (may be called Exercise Time), Start Date is today. Then <b>Calculate Statistics</b>: Sum.</li>' +
+    '<li><b>Find Health Samples</b>: Type <b>Resting Heart Rate</b>, Start Date is today, Sort by Start Date, Latest First, Limit 1.</li>' +
+    '<li><b>Find Health Samples</b>: Type <b>Sleep Analysis</b>, <b>End Date</b> is today. Add Filter: Value is not <b>In Bed</b>; Add Filter: Value is not <b>Awake</b>. Then <b>Get Details of Health Samples</b>: Duration. Then <b>Calculate Statistics</b>: Sum.</li>' +
+    '<li><b>Get Contents of URL</b>: paste the URL above. Method <b>POST</b>, Request Body <b>JSON</b>. Add Text fields (lowercase names): <b>key</b> = your sync key, <b>steps</b> = 1st Statistics, <b>kcal</b> = 2nd Statistics, <b>exm</b> = 3rd Statistics, <b>rhr</b> = the Resting Heart Rate samples, <b>sleep</b> = 4th Statistics. To pick which one, tap the value box, then hold the variable in the bar above the keyboard.</li></ol>' +
+    '<p class="note">Tap ▶ to test: the result should show <b>"ok": true</b> with your numbers. Then Automation tab → New → Time of Day → <b>6:30 AM</b>, Daily, Run Immediately, this Shortcut. Add a second one at <b>9:30 PM</b> so the day’s steps and exercise are complete. The morning run is what powers the recovery check on Today.</p>' +
     '<h2 class="sec">2. Finished workouts into your Activity rings</h2><p class="note">New Shortcut named exactly <b>' + SC_LOG + '</b>:</p><ol class="steps">' +
     '<li>In the Shortcut’s details (ⓘ), turn on receiving <b>Text</b> as input.</li>' +
     '<li><b>Get Numbers from Input</b>: Shortcut Input. That’s the workout length in minutes.</li>' +
