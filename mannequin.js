@@ -39,9 +39,11 @@ function start() {
   disc.rotation.x = -Math.PI / 2; disc.position.y = 0.002; scene.add(disc);
 
   /* ---------- materials ---------- */
+  // Satin finish like a jointed artist's mannequin: warm limbs, teal-grey joints
   const M = {
-    body: new THREE.MeshStandardMaterial({color: 0xe3eaea, roughness: 0.5, metalness: 0.02}),
-    joint: new THREE.MeshStandardMaterial({color: 0x9fc0c3, roughness: 0.45}),
+    body: new THREE.MeshPhysicalMaterial({color: 0xe9e5de, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: 0xffffff}),
+    joint: new THREE.MeshPhysicalMaterial({color: 0x8fb3b6, roughness: 0.35, clearcoat: 0.4}),
+    face: new THREE.MeshPhysicalMaterial({color: 0x23474c, roughness: 0.25, clearcoat: 0.8}),
     pad: new THREE.MeshStandardMaterial({color: 0x2f4c51, roughness: 0.7}),
     steel: new THREE.MeshStandardMaterial({color: 0x9aa0ad, roughness: 0.3, metalness: 0.85}),
     iron: new THREE.MeshStandardMaterial({color: 0x1197a3, roughness: 0.38, metalness: 0.2}),
@@ -49,63 +51,93 @@ function start() {
     wood: new THREE.MeshStandardMaterial({color: 0xcbb89c, roughness: 0.8}),
     bag: new THREE.MeshStandardMaterial({color: 0x3d4a5c, roughness: 0.85})
   };
-  const sh = m => { m.castShadow = true; return m; };
+  const sh = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+  key.shadow.mapSize.set(2048, 2048);
 
   /* ---------- rig ---------- */
   const UP = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
-  const seg = (r0, r1, mat, sx = 1, sz = 1, k = 1.3) => { const g = new THREE.CylinderGeometry(r1 * k, r0 * k, 1, 20, 1); const m = sh(new THREE.Mesh(g, mat)); m.userData.s = [sx, sz]; scene.add(m); return m; };
-  const ball = (r, mat, sx = 1, sy = 1, sz = 1, k = 1.28) => { const m = sh(new THREE.Mesh(new THREE.SphereGeometry(r * k, 24, 16), mat)); m.scale.set(sx, sy, sz); scene.add(m); return m; };
+  const seg = (r0, r1, mat, sx = 1, sz = 1, k = 1.3) => { const g = new THREE.CylinderGeometry(r1 * k, r0 * k, 1, 24, 1); const m = sh(new THREE.Mesh(g, mat)); m.userData.s = [sx, sz]; scene.add(m); return m; };
+  const ball = (r, mat, sx = 1, sy = 1, sz = 1, k = 1.28) => { const m = sh(new THREE.Mesh(new THREE.SphereGeometry(r * k, 28, 20), mat)); m.scale.set(sx, sy, sz); scene.add(m); return m; };
+  const ell = mat => { const m = sh(new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), mat)); scene.add(m); return m; };
+  const shoe = () => { const g = new THREE.CapsuleGeometry(0.068, 0.2, 8, 16); g.scale(1, 1, 1.25); const m = sh(new THREE.Mesh(g, M.body)); scene.add(m); return m; };
   const rig = {
-    head: ball(0.27, M.body, 1, 1.13, 0.95, 1), neck: seg(0.075, 0.07, M.joint),
-    chest: seg(0.19, 0.2, M.body, 1, 1.7), belly: seg(0.17, 0.16, M.body, 1, 1.55), pelvis: ball(0.19, M.body, 1.05, 0.85, 1.55),
-    ua: [seg(0.1, 0.085, M.body), seg(0.1, 0.085, M.body)], fa: [seg(0.08, 0.06, M.body), seg(0.08, 0.06, M.body)],
-    th: [seg(0.15, 0.115, M.body), seg(0.15, 0.115, M.body)], sn: [seg(0.11, 0.075, M.body), seg(0.11, 0.075, M.body)],
-    sJ: [ball(0.105, M.joint), ball(0.105, M.joint)], eJ: [ball(0.082, M.joint), ball(0.082, M.joint)], hJ: [ball(0.072, M.joint, 1, 1.2, 0.85), ball(0.072, M.joint, 1, 1.2, 0.85)],
-    hipJ: [ball(0.12, M.joint), ball(0.12, M.joint)], kJ: [ball(0.095, M.joint), ball(0.095, M.joint)], aJ: [ball(0.07, M.joint), ball(0.07, M.joint)],
-    foot: [sh(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.14), M.body)), sh(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.14), M.body))]
+    head: ell(M.body), visor: ell(M.face), neck: seg(0.07, 0.065, M.joint),
+    chest: ell(M.body), belly: ell(M.body), pelvis: ell(M.body),
+    ua: [seg(0.1, 0.082, M.body), seg(0.1, 0.082, M.body)], fa: [seg(0.078, 0.058, M.body), seg(0.078, 0.058, M.body)],
+    th: [seg(0.155, 0.112, M.body), seg(0.155, 0.112, M.body)], sn: [seg(0.108, 0.07, M.body), seg(0.108, 0.07, M.body)],
+    sJ: [ball(0.1, M.joint), ball(0.1, M.joint)], eJ: [ball(0.08, M.joint), ball(0.08, M.joint)], hand: [ell(M.body), ell(M.body)],
+    hipJ: [ball(0.115, M.joint), ball(0.115, M.joint)], kJ: [ball(0.092, M.joint), ball(0.092, M.joint)], aJ: [ball(0.068, M.joint), ball(0.068, M.joint)],
+    foot: [shoe(), shoe()]
   };
-  rig.foot.forEach(f => scene.add(f));
   const place = (m, a, b) => {
     tmp.subVectors(b, a); const len = Math.max(0.001, tmp.length());
     m.position.addVectors(a, b).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(UP, tmp.divideScalar(len));
     m.scale.set(m.userData.s[0], len, m.userData.s[1]);
   };
+  // ellipsoid spanning a→b: depth along the body's front, width across the shoulders (z)
+  const placeEll = (m, a, b, depth, width, grow = 1) => {
+    tmp.subVectors(b, a); const len = Math.max(0.001, tmp.length());
+    m.position.addVectors(a, b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(UP, tmp.divideScalar(len));
+    m.scale.set(depth, len / 2 * grow, width);
+  };
   const V = (p, z = 0) => new THREE.Vector3((p[0] - 70) / 20, (88 - p[1]) / 20, z);
-  const SW = 0.43, HW = 0.2;
-  function pose(P) {
+  const SW = 0.42, HW = 0.19;
+  // Which way the body faces is fixed per exercise (sign f), so feet and face never flip mid-rep.
+  function facing(frames) {
+    let sum = 0, arm = 0;
+    frames.forEach(P => {
+      const a = V(P.p);
+      [['ka', 'fa'], ['kb', 'fb']].forEach(([k, f]) => { const b = V(P[f]), c = V(P[k]); sum += (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); });
+      arm += (V(P.ha).x - V(P.s).x) + (V(P.hb).x - V(P.s).x);
+    });
+    if (Math.abs(sum) > 0.08) return Math.sign(sum);
+    return arm < 0 ? -1 : 1;
+  }
+  const n2 = new THREE.Vector3(), fw3 = new THREE.Vector3();
+  function pose(P, f) {
     const S = V(P.s), Pp = V(P.p), H = V(P.h);
     const C = P.c ? V(P.c) : S.clone().add(Pp).multiplyScalar(0.5);
     const Mid = S.clone().multiplyScalar(0.25).add(C.clone().multiplyScalar(0.5)).add(Pp.clone().multiplyScalar(0.25));
-    const neckTop = H.clone().lerp(S, 0.55);
-    rig.head.position.copy(H); place(rig.neck, S, neckTop);
-    const chestTop = S.clone().lerp(Mid, -0.08);
-    place(rig.chest, chestTop, Mid); place(rig.belly, Mid, Pp.clone().lerp(Mid, 0.12));
-    rig.pelvis.position.copy(Pp); rig.pelvis.quaternion.copy(rig.belly.quaternion);
-    // forward direction in the side view: knees bend forward
-    const front = (() => {
-      for (const [k, f] of [['ka','fa'],['kb','fb']]) {
-        const a = P.p, b = P[f], c = P[k], cr = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
-        if (Math.abs(cr) > 30) return Math.sign(cr);
-      }
-      return 1;
-    })();
-    [['ea','ha', SW], ['eb','hb', -SW]].forEach(([e, h, z], i) => {
-      const s = S.clone(); s.z = z;
-      const E = V(P[e], z * 0.97), Hh = V(P[h], z * 0.92);
-      rig.sJ[i].position.copy(s); rig.eJ[i].position.copy(E); rig.hJ[i].position.copy(Hh);
+    // chest normal: perpendicular to the spine, on the front side
+    const u = new THREE.Vector3().subVectors(S, Pp).normalize();
+    n2.set(u.y * f, -u.x * f, 0);
+    // torso: rib cage, waist, pelvis as overlapping ellipsoids
+    const chestTop = S.clone().addScaledVector(u, 0.06), chestBot = S.clone().lerp(Mid, 1.15);
+    placeEll(rig.chest, chestBot, chestTop, 0.2, 0.36, 1.08);
+    rig.chest.position.addScaledVector(n2, 0.03);
+    placeEll(rig.belly, Pp.clone().lerp(Mid, 0.25), Mid.clone().lerp(S, 0.1), 0.17, 0.29, 1.15);
+    placeEll(rig.pelvis, Pp.clone().addScaledVector(u, -0.12), Pp.clone().addScaledVector(u, 0.14), 0.2, 0.31, 1.1);
+    // neck and head, with a visor that shows which way the face points
+    const neckTop = H.clone().lerp(S, 0.5);
+    place(rig.neck, S, neckTop);
+    const hu = new THREE.Vector3().subVectors(H, S).normalize();
+    rig.head.position.copy(H); rig.head.quaternion.setFromUnitVectors(UP, hu); rig.head.scale.set(0.25, 0.3, 0.23);
+    const hn = new THREE.Vector3(hu.y * f, -hu.x * f, 0);
+    rig.visor.position.copy(H).addScaledVector(hn, 0.17).addScaledVector(hu, 0.04);
+    rig.visor.quaternion.copy(rig.head.quaternion); rig.visor.scale.set(0.1, 0.07, 0.17);
+    // arms
+    [['ea', 'ha', SW], ['eb', 'hb', -SW]].forEach(([e, h, z], i) => {
+      const s = S.clone(); s.z = z * 0.95; s.addScaledVector(u, -0.04);
+      const E = V(P[e], z * 0.97), Hh = V(P[h], z * 0.93);
+      rig.sJ[i].position.copy(s); rig.eJ[i].position.copy(E);
       place(rig.ua[i], s, E); place(rig.fa[i], E, Hh);
+      const fd = new THREE.Vector3().subVectors(Hh, E).normalize();
+      rig.hand[i].position.copy(Hh).addScaledVector(fd, 0.05); rig.hand[i].quaternion.setFromUnitVectors(UP, fd); rig.hand[i].scale.set(0.075, 0.11, 0.06);
     });
-    [['ka','fa', HW], ['kb','fb', -HW]].forEach(([k, f], i) => {
+    // legs; feet near the floor sit flat, others point perpendicular to the shin
+    [['ka', 'fa'], ['kb', 'fb']].forEach(([k, fk], i) => {
       const z = i ? -HW : HW, hp = Pp.clone(); hp.z = z;
-      const K = V(P[k], z), F = V(P[f], z);
+      const K = V(P[k], z), F = V(P[fk], z);
       rig.hipJ[i].position.copy(hp); rig.kJ[i].position.copy(K); rig.aJ[i].position.copy(F);
       place(rig.th[i], hp, K); place(rig.sn[i], K, F);
-      // foot points perpendicular to the shin, toward the front
-      const d = new THREE.Vector2(F.x - K.x, F.y - K.y).normalize();
-      const fw = new THREE.Vector2(-d.y, d.x).multiplyScalar(front);
+      const d = new THREE.Vector3(F.x - K.x, F.y - K.y, 0).normalize();
+      if (F.y < 0.22 && Math.abs(d.y) > 0.35) fw3.set(f, 0, 0);              // planted: flat on the floor
+      else fw3.set(-d.y * f, d.x * f, 0).normalize();                       // in the air: perpendicular to the shin
       const ft = rig.foot[i];
-      ft.position.set(F.x + fw.x * 0.1, F.y + fw.y * 0.1, z); ft.rotation.set(0, 0, Math.atan2(fw.y, fw.x));
+      ft.position.set(F.x + fw3.x * 0.1, Math.max(0.07, F.y + fw3.y * 0.1 - 0.02), z);
+      ft.quaternion.setFromUnitVectors(UP, fw3);
     });
   }
 
@@ -166,17 +198,19 @@ function start() {
     [s, e].forEach(fr => fr.forEach(it => { if (it && it.k === 'fig') Object.keys(it.P).forEach(k => { const v = V(it.P[k]); box.expandByPoint(v.clone().setZ(0.5)); box.expandByPoint(v.clone().setZ(-0.5)); }); }));
     box.expandByPoint(new THREE.Vector3(box.min.x, 0, 0));
     const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-    const k = {g, dyn, ctr, size, figA: s.find(q => q && q.k === 'fig'), figB: e.find(q => q && q.k === 'fig')};
+    const figA = s.find(q => q && q.k === 'fig'), figB = e.find(q => q && q.k === 'fig');
+    const k = {g, dyn, ctr, size, figA, figB, face: facing([figA.P, (figB || figA).P])};
     CACHE.set(x._aid, k); return k;
   }
   const lerp = (a, b, t) => a + (b - a) * t, lp = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
   const PK = ['h','s','p','ea','ha','eb','hb','ka','fa','kb','fb'];
   function frame(x, t) {
     const K = kit(x);
+    t = t * t * (3 - 2 * t); // ease in and out like a real rep
     const A = K.figA.P, B = (K.figB || K.figA).P, P = {};
     PK.forEach(q => { P[q] = lp(A[q], B[q], t); });
     if (A.c || B.c) { const mid = Q => [(Q.s[0] + Q.p[0]) / 2, (Q.s[1] + Q.p[1]) / 2]; P.c = lp(A.c || mid(A), B.c || mid(B), t); }
-    pose(P);
+    pose(P, K.face);
     K.dyn.forEach(d => {
       const pos = [lerp(d.a.x, d.b.x, t), lerp(d.a.y, d.b.y, t)];
       const near = [['ha', SW * 0.92], ['hb', -SW * 0.92]].filter(([h]) => Math.hypot(P[h][0] - pos[0], P[h][1] - pos[1]) < 8);
