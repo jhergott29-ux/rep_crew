@@ -542,6 +542,18 @@ table th,table td{text-align:center}
 .hl li.gold{background:var(--surface)}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.go::after{display:none}}
+
+/* tailored-plan card */
+.sci .sciT{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:14px 0 8px}
+.sci .sciT>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sci .sciT .big-n{font-size:22px}
+.sciH{display:block;margin:16px 0 8px}
+.sciRow{display:grid;grid-template-columns:100px 1fr 28px;align-items:center;gap:10px;margin:7px 0;text-align:left}
+.sciRow .gbar{margin:0}.sciRow .gbar.low i{opacity:.55}
+.sciN{font-family:var(--round);font-weight:700;text-align:right}
+.sciQ{border-top:.5px solid rgba(128,128,128,.3);padding:11px 0}
+.sciQ summary{cursor:pointer;font-weight:600;list-style:none}.sciQ summary::-webkit-details-marker{display:none}
+.sciQ p{margin:8px 0 0;opacity:.75;font-size:15px;line-height:1.4}.sciQ a{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -626,6 +638,7 @@ table th,table td{text-align:center}
     <ul class="hl" id="highlights"></ul>
     <h2 class="sec">Goals</h2>
     <div id="goals"></div>
+    <div id="science"></div>
     <h2 class="sec">Strength</h2>
     <div class="cardx"><div class="chips" id="strChips"></div><h3 id="strName" style="margin-top:12px"></h3><p class="delta" id="strDelta"></p><div class="chart"><svg id="strSvg" role="img" aria-label="Strength over time"></svg></div></div>
     <h2 class="sec">Consistency</h2>
@@ -749,10 +762,10 @@ const EX = {
   dc:{n:'Decline bench crunch',g:'Bench on decline + leg holder',w:'Bodyweight (5–10 lb plate in Phase 3)',r:'12–15',c:'Feet hooked under the holder. Curl up halfway; don\'t pull on your neck.',v:SH('1pSlaToSieI'),
     s:[floor(),...decl(),fig({h:[22,64],s:[32,66],p:[78,52],ea:[40,58],ha:[48,62],eb:[40,58],hb:[48,62],ka:[100,34],fa:[116,46],kb:[100,34],fb:[116,46]})],
     e:[floor(),...decl(),fig({h:[54,22],s:[60,32],p:[78,52],ea:[66,44],ha:[74,38],eb:[66,44],hb:[74,38],ka:[100,34],fa:[116,46],kb:[100,34],fb:[116,46]})]},
-  gs:{n:'Goblet squat',g:'KB',w:'20–30 lb',r:'10–15',c:'Hold the bell by the horns at your chest. Sit between your heels, chest up, knees out.',v:SH('7-80HiXX1K8'),
+  gs:{n:'Goblet squat',g:'KB',w:'20–30 lb',r:'12–20',c:'Hold the bell by the horns at your chest. Sit between your heels, chest up, knees out.',v:SH('7-80HiXX1K8'),
     s:[floor(),fig({...stand,ea:[80,34],ha:[77,26],eb:[80,34],hb:[77,26]}),kb(80,27)],
     e:[floor(),fig({h:[74,38],s:[70,48],p:[50,68],ea:[82,58],ha:[79,50],eb:[82,58],hb:[79,50],ka:[84,68],fa:[74,88],kb:[86,70],fb:[78,88]}),kb(82,51)]},
-  rdl:{n:'DB Romanian deadlift',g:'DB',w:'20–25 lb each',r:'10–12',c:'Soft knees, push your hips straight back. Lower to mid-shin with a flat back, then stand.',v:V('3USggQXRw_U'),
+  rdl:{n:'DB Romanian deadlift',g:'DB',w:'20–25 lb each',r:'10–15',c:'Soft knees, push your hips straight back. Lower to mid-shin with a flat back, then stand.',v:V('3USggQXRw_U'),
     s:[floor(),fig({...stand,ea:[75,38],ha:[78,54],eb:[75,38],hb:[78,54]}),db(78,57)],
     e:[floor(),fig({h:[106,38],s:[96,42],p:[58,48],ea:[96,56],ha:[96,70],eb:[96,56],hb:[96,70],ka:[64,68],fa:[62,88],kb:[66,68],fb:[66,88]}),db(96,73)]},
   ht:{n:'DB hip thrust',g:'1 DB (or BB) + flat bench',w:'30–40 lb',r:'10–15',c:'Upper back on the bench edge, DB on your hips. Drive through your heels until hips are level.',v:SH('QqtLsnNthbA'),
@@ -776,7 +789,7 @@ const EX = {
   pl:{n:'Plank',g:'Mat',w:'Bodyweight',r:'30–45 sec',c:'Knees down if needed (left). Straight line from head to heels, squeeze your glutes.',v:V('mwlp75MS6Rg'),
     s:[mat(),fig({h:[24,64],s:[34,68],p:[78,76],ea:[34,86],ha:[48,86],eb:[34,86],hb:[48,86],ka:[100,86],fa:[118,78],kb:[100,86],fb:[118,78]})],
     e:[mat(),fig({h:[24,62],s:[34,66],p:[78,72],ea:[34,86],ha:[48,86],eb:[34,86],hb:[48,86],ka:[100,78],fa:[122,86],kb:[100,78],fb:[122,86]})]},
-  bss:{n:'Bulgarian split squat',g:'Flat bench (+ DB later)',w:'Bodyweight 2 weeks, then 10–15 lb each',r:'8–10 per leg',c:'Rear foot laces-down on the bench. Drop the back knee straight down, front heel flat.',v:SH('iwV9rTHKrOg'),
+  bss:{n:'Bulgarian split squat',g:'Flat bench (+ DB later)',w:'Bodyweight 2 weeks, then 10–15 lb each',r:'10–15 per leg',c:'Rear foot laces-down on the bench. Drop the back knee straight down, front heel flat.',v:SH('iwV9rTHKrOg'),
     s:[floor(),...flatB(62,6,44),fig({h:[80,10],s:[80,20],p:[78,48],ea:[84,34],ha:[86,50],eb:[84,34],hb:[86,50],ka:[84,68],fa:[84,88],kb:[64,64],fb:[44,58]}),db(86,53)],
     e:[floor(),...flatB(62,6,44),fig({h:[78,30],s:[78,40],p:[74,64],ea:[82,54],ha:[84,68],eb:[82,54],hb:[84,68],ka:[96,68],fa:[90,88],kb:[62,86],fb:[44,58]}),db(84,71)]},
   kbs:{n:'Kettlebell swing',g:'KB',w:'20–25 lb',r:'15',c:'Hinge like the RDL and hike the bell back. Snap your hips forward; the bell floats to chest height. Check the handle is tight.',v:SH('FKjCjaxE2LI'),
@@ -820,7 +833,7 @@ Object.assign(EX, {
   gb:{n:'Glute bridge',g:'Floor',w:'Bodyweight (single-leg when 20 is easy)',r:'15–20',c:'On your back, knees bent, feet flat. Drive through your heels and lift your hips until knees, hips and shoulders line up. Squeeze 1 sec at the top.',v:SH('omXcDmLBtzc'),
     s:[mat(),fig({h:[20,80],s:[30,82],p:[76,82],ea:[44,86],ha:[58,86],eb:[44,86],hb:[58,86],ka:[96,62],fa:[110,88],kb:[96,62],fb:[110,88]})],
     e:[mat(),fig({h:[20,80],s:[30,82],p:[76,62],ea:[44,86],ha:[58,86],eb:[44,86],hb:[58,86],ka:[100,58],fa:[110,88],kb:[100,58],fb:[110,88]})]},
-  bwbss:{n:'Split squat, back foot on the couch',g:'Couch or bed edge',w:'Bodyweight',r:'8–10 per leg',c:'Back foot laces-down on the couch, front foot a big step forward. Drop the back knee straight down, front heel flat.',v:SH('iwV9rTHKrOg'),
+  bwbss:{n:'Split squat, back foot on the couch',g:'Couch or bed edge',w:'Bodyweight',r:'10–15 per leg',c:'Back foot laces-down on the couch, front foot a big step forward. Drop the back knee straight down, front heel flat.',v:SH('iwV9rTHKrOg'),
     s:[floor(),pad('6,62 44,62'),fig({h:[80,10],s:[80,20],p:[78,48],ea:[82,34],ha:[84,48],eb:[82,34],hb:[84,48],ka:[84,68],fa:[84,88],kb:[64,64],fb:[44,58]})],
     e:[floor(),pad('6,62 44,62'),fig({h:[78,30],s:[78,40],p:[74,64],ea:[80,54],ha:[82,66],eb:[80,54],hb:[82,66],ka:[96,68],fa:[90,88],kb:[62,86],fb:[44,58]})]}
 });
@@ -1054,7 +1067,7 @@ function applyStart() {
   WEEK0 = addD(START, -((START.getDay() + 6) % 7));
   buildSessions();
 }
-const PH = {1:'Phase 1 · 2 sets · 90 sec rest', 2:'Phase 2 · 3 sets · 75 sec rest', 3:'Phase 3 · 3–4 sets · 60 sec rest'};
+const PH = {1:'Phase 1 · 2 sets', 2:'Phase 2 · 3 sets', 3:'Phase 3 · 3–4 sets'};
 
 /* ---------- schedule ---------- */
 function schedule() {
@@ -1383,7 +1396,7 @@ function drawToday() {
   const train = isTrain(t), done = !!state.done[k];
   $('tdDate').textContent = DOWLONG[(today.getDay() + 6) % 7] + ', ' + MON[today.getMonth()] + ' ' + today.getDate();
   $('tdTitle').textContent = train ? s.n : t === 'AW' ? 'Away today' : 'Rest day';
-  $('tdSub').textContent = train ? 'Phase ' + ph + ': ' + SETS[ph] + ' sets per move, ' + RESTS[ph] + ' sec rest. About ' + (P().len || 30) + ' minutes.' : t === 'AW' ? 'No equipment needed: do the morning routine and evening stretch.' : 'Recovery day. Do the morning routine, take a walk, stretch tonight.';
+  $('tdSub').textContent = train ? 'Phase ' + ph + ': ' + SETS[ph] + ' sets per move, 1–3 reps in reserve. Rest 2:30 on big lifts, 75 sec on small ones. About ' + (P().len || 30) + ' minutes.' : t === 'AW' ? 'No equipment needed: do the morning routine and evening stretch.' : 'Recovery day. Do the morning routine, take a walk, stretch tonight.';
   const gd = state.cruise ? Math.round((parse(state.cruise) - today) / DAYMS) : null;
   $('tdCount').innerHTML = gd != null && gd > 0 ? '<span class="big-n">' + gd + '</span> days to ' + esc(state.goalName || 'your goal') : gd === 0 ? 'Today: ' + esc(state.goalName || 'your goal') : '';
   const c = state.checks[k] || {};
@@ -1451,7 +1464,7 @@ function startRoutine(k, rid, fromEl, resume) {
 }
 function setsFor(id) {
   const k = PL.k; state.logs[k] = state.logs[k] || {};
-  if (!state.logs[k][id]) state.logs[k][id] = Array.from({length: SETS[PL.ph]}, () => ({w: null, r: null, d: 0}));
+  if (!state.logs[k][id]) state.logs[k][id] = Array.from({length: nSets(id, PL.ph)}, () => ({w: null, r: null, d: 0}));
   return state.logs[k][id];
 }
 const secsOf = d => { const m = String(d).match(/(\d+)\s*(?:–\s*\d+\s*)?(sec|min)/); if (!m) return 0; return +m[1] * (m[2] === 'min' ? 60 : 1); };
@@ -1482,12 +1495,12 @@ function drawPlayer() {
   const last = exHist(id, PL.k).slice(-1)[0], best = bestOf(id, PL.k);
   $('plStep').textContent = 'Move ' + (PL.i + 1) + ' of ' + PL.list.length;
   body.innerHTML = '<div class="' + slideCls() + '"><h2 id="plName" class="plh">' + esc(x.n) + '</h2>' +
-    '<div class="meta">' + esc(x.g) + '. Target ' + esc(x.r) + (/[a-z]/i.test(x.r) ? '' : ' reps') + ', ' + RESTS[ph] + ' sec rest.</div>' +
+    '<div class="meta">' + esc(x.g) + '. Target ' + esc(x.r) + (/[a-z]/i.test(x.r) ? '' : ' reps') + ', 1–3 reps in reserve, ' + restTxt(restOf(id)) + ' rest.</div>' +
     (REDUCE ? figs(x) : animSvg(x, 'big')) +
     (state.watchWork && !DEMO && !PL.watch ? '<a class="btn big watchBtn" href="' + watchLink() + '" data-watch>⌚ Start Watch workout</a>' : '') +
     '<div class="sug"><div class="sugT">Suggested today</div><div class="sugV">' + esc(sugTxt(x, sg)) + '</div><div class="note">' + esc(sg.why) + '</div></div>' +
     '<div class="sets2" id="sets2">' + a.map((z, j) => setRow(x, sg, z, j)).join('') + '</div>' +
-    '<div class="setTools"><button class="btn" type="button" id="addSet">+ Set</button><button class="btn" type="button" id="rmSet"' + (a.length < 2 ? ' disabled' : '') + '>− Set</button><button class="btn" type="button" id="restNow">Rest ' + RESTS[ph] + 's</button></div>' +
+    '<div class="setTools"><button class="btn" type="button" id="addSet">+ Set</button><button class="btn" type="button" id="rmSet"' + (a.length < 2 ? ' disabled' : '') + '>− Set</button><button class="btn" type="button" id="restNow">Rest ' + restTxt(restOf(id)) + '</button></div>' +
     '<div class="hist">' + (last ? '<span>Last time (' + esc(short(parse(last.k))) + '): ' + last.sets.map(z => esc(fmtSet(x, z))).join(', ') + '</span>' : '<span>First time. Start light: ' + esc(x.w) + '.</span>') + (best && best.z.w ? '<span>Best: ' + esc(fmtSet(x, best.z)) + '</span>' : '') + '</div>' +
     '<details><summary>How to do it</summary><p class="cue">' + esc(x.c) + '</p>' + (x.v ? '<a class="watch" href="' + esc(x.v) + '" target="_blank" rel="noopener">Watch the short demo ↗</a>' : '') + '</details></div>';
   watchAnims(body);
@@ -1588,7 +1601,7 @@ $('plBody').addEventListener('click', e => {
   const id = PL.list[PL.i], x = EX[id], a = setsFor(id), sg = PL.sg;
   if (b.id === 'addSet') { if (a.length < 10) { const l = a[a.length - 1]; a.push({w: l ? l.w : null, r: l ? l.r : null, d: 0}); save(); $('sets2').insertAdjacentHTML('beforeend', setRow(x, sg, a[a.length - 1], a.length - 1)); $('sets2').lastChild.classList.add('slide-l'); $('rmSet').disabled = false; drawSegs(); } return; }
   if (b.id === 'rmSet') { if (a.length > 1) { a.pop(); save(); $('sets2').lastChild.remove(); $('rmSet').disabled = a.length < 2; drawSegs(); } return; }
-  if (b.id === 'restNow') { startRest(RESTS[PL.ph], 'Rest', nextSetTxt(id, a)); return; }
+  if (b.id === 'restNow') { startRest(restOf(id), 'Rest', nextSetTxt(id, a)); return; }
   if (b.dataset.pick) {
     const j = Number(b.dataset.j), z = a[j], f = b.dataset.pick, time = isTime(x);
     if (f === 'w') openPicker({dark: true, title: (sg.w == null ? 'Added weight' : 'Weight') + ', set ' + (j + 1), cols: [{vals: rangeOf(0, 150, 2.5), val: z.w != null ? z.w : (sg.w || 0), unit: 'lb', label: 'Pounds'}], onDone: ([v]) => { z.w = sg.w == null && v === 0 ? null : v; if (j === 0) a.forEach((q, n) => { if (n > 0 && !q.d && q.w == null) q.w = z.w; }); save(); a.forEach((q, n) => updateSetRow(n)); }});
@@ -1604,7 +1617,7 @@ $('plBody').addEventListener('click', e => {
     if (z.d) {
       const before = bestOf(id, PL.k);
       if (z.w && before && z.w > (before.z.w || 0) && !PL['pr' + id]) { PL['pr' + id] = 1; toast('New record: ' + x.n + ', ' + z.w + ' lb'); }
-      startRest(RESTS[PL.ph], 'Rest', nextSetTxt(id, a));
+      startRest(restOf(id), 'Rest', nextSetTxt(id, a));
     }
   }
 });
@@ -1833,6 +1846,73 @@ function drawGoals() {
   requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.gbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
 }
 const startW_ = id => startW(EX[id]);
+/* ===== tailored to Jack: per-move sets and rest, body-based targets, the research behind it ===== */
+const COMPOUND = ['bp','row','sp','gs','rdl','ht','bss','ip','csr','bwpu','bprow','bsq','rl','bwbss','gb','pk'];
+const PRIORITY = ['curl','hc','bpcurl','dc','llr'];   // goals: biceps and abs get one extra set
+const nSets = (id, ph) => SETS[ph] + (ph > 1 && PRIORITY.includes(id) ? 1 : 0);
+const restOf = id => COMPOUND.includes(id) ? 150 : id === 'kbs' ? 90 : EX[id] && isTime(EX[id]) ? 60 : 75;
+const restTxt = s => s >= 120 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min' : s + ' sec';
+const bodyP = () => { state.body = state.body && typeof state.body === 'object' ? state.body : {}; const b = state.body;
+  if (b.age == null) b.age = 25; if (b.hIn == null) b.hIn = 67; if (b.lb == null) b.lb = 150; return b; };
+const curLb = () => { const w = state.weights; return w && w.length ? w[w.length - 1].lb : bodyP().lb; };
+const GROUPS = [
+  ['Chest', ['bp','ip','bwpu','pu','cdip']], ['Back', ['row','csr','bprow']], ['Shoulders', ['sp','lr','pk']],
+  ['Biceps', ['curl','hc','bpcurl']], ['Legs & glutes', ['gs','rdl','ht','bss','kbs','bsq','rl','bwbss','gb']], ['Abs & core', ['dc','llr','pl','bug','spk','mc']]];
+function weekSets() {
+  const out = Object.fromEntries(GROUPS.map(g => [g[0], 0]));
+  for (let i = 0; i < 7; i++) {
+    const d = addD(today, i), k = key(d), p = PLAN[k]; if (!p) continue;
+    const s = S[state.done[k] || p.t]; if (!s || !s.ex) continue;
+    s.ex.forEach(id => { const g = GROUPS.find(g => g[1].includes(id)); if (g) out[g[0]] += nSets(id, phaseOf(d)); });
+  }
+  return out;
+}
+const SCI = [
+  ['Hard sets per muscle', 'Gains rise with weekly sets per muscle: more than about 9 a week beats fewer, and 12–20 is the usual target once you’re past the beginner stage.', 'https://pubmed.ncbi.nlm.nih.gov/35291645/'],
+  ['Each muscle twice a week', 'Training a muscle at least twice a week grows it more than once. Your upper/lower rotation does this.', 'https://link.springer.com/10.1007/s40279-016-0543-8'],
+  ['Stop 1–3 reps short of failure', 'Sets ended 1–2 reps short of failure grew muscle about as well as sets taken all the way, with less fatigue.', 'https://pubmed.ncbi.nlm.nih.gov/38393985/'],
+  ['Longer rest on big lifts', 'Men resting 3 minutes between sets gained more size and strength than men resting 1 minute, so compound moves now rest 2:30.', 'https://pubmed.ncbi.nlm.nih.gov/26605807/'],
+  ['Light weights work if the set is hard', 'Growth was similar anywhere from about 5 to 30+ reps when sets were hard. That’s why leg ranges go up to 20: your dumbbells top out at 45 lb.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903'],
+  ['Protein around 1.6 g per kg', 'In a 49-study review, extra protein stopped adding muscle at about 1.6 g per kg of body weight a day.', 'https://pubmed.ncbi.nlm.nih.gov/28698222/'],
+  ['Lose slowly to keep muscle', 'Losing about 0.5–1% of body weight a week is the standard advice for keeping muscle while you cut.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8471721'],
+  ['Belly fat comes off everywhere', 'Most trials find ab work alone doesn’t burn belly fat; overall fat loss does. You train abs to thicken them so they show sooner.', 'https://pubmed.ncbi.nlm.nih.gov/25766455/'],
+  ['Stretch most days', 'ACSM: hold each stretch 10–30 sec, 2–4 times (about 60 sec total), at least 2–3 days a week. Daily works best.', 'https://www.acsm.org/blog-detail/acsm-certified-blog/2021/03/18/stretching-and-flexibility-guidelines-update'],
+  ['8,000–10,000 steps', 'In a 15-study review, adults under 60 kept lowering their risk of early death up to about 8,000–10,000 steps a day.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978']];
+function drawScience() {
+  const el = $('science'); if (!el) return;
+  const b = bodyP(), lb = curLb(), kg = lb / 2.2046, cm = b.hIn * 2.54;
+  const tdee = (10 * kg + 6.25 * cm - 5 * b.age + 5) * 1.55;     // Mifflin-St Jeor, active
+  const lossLo = lb * 0.005, lossHi = lb * 0.0075;
+  const kcal = Math.round((tdee - (lossLo + lossHi) / 2 * 500) / 50) * 50;   // 3500 kcal per lb / 7 days
+  const pLo = Math.round(kg * 1.6 / 5) * 5, pHi = Math.round(kg * 2.2 / 5) * 5;
+  const ws = weekSets(), ft = Math.floor(b.hIn / 12) + '′' + (b.hIn % 12) + '″';
+  let h = '<div class="goal sci"><div class="gh"><b>Built for you</b><button type="button" class="btn" id="bodyEdit">Edit</button></div>' +
+    '<p class="note">' + b.age + ' · ' + ft + ' · ' + fmtLb(lb) + ' lb' + (state.weights && state.weights.length ? ' (latest weigh-in)' : '') + '. Goals: lose belly and hip fat, build abs and biceps, get more flexible.</p>' +
+    '<div class="sciT">' +
+    '<div><span class="big-n">' + pLo + '–' + pHi + ' g</span><span class="note">protein a day</span></div>' +
+    '<div><span class="big-n">~' + kcal.toLocaleString() + '</span><span class="note">calories a day to lose ' + fmtLb(lossLo) + '–' + fmtLb(lossHi) + ' lb a week</span></div>' +
+    '<div><span class="big-n">8–10k</span><span class="note">steps a day</span></div>' +
+    '<div><span class="big-n">1–3</span><span class="note">reps left in the tank on each set</span></div></div>' +
+    '<p class="note">Calories are an estimate. If your weekly average weight hasn’t dropped after 2–3 weeks, eat about 150 less.</p>' +
+    '<b class="sciH">Hard sets per muscle, next 7 days</b>' +
+    GROUPS.map(([g]) => { const n = ws[g], f = Math.min(1, n / 20);
+      return '<div class="sciRow"><span>' + esc(g) + '</span><div class="gbar' + (n >= 10 ? '' : ' low') + '"><i data-w="' + (f * 100).toFixed(1) + '"></i></div><span class="sciN">' + n + '</span></div>'; }).join('') +
+    '<p class="note">Target 10–20 a week. Biceps and abs get an extra set from phase 2 on because they’re your goals.' + (GROUPS.some(([g]) => ws[g] > 20) ? ' Anything over 20 comes from training every day: if a muscle is still sore when its next session comes, drop a set there.' : '') + '</p></div>';
+  h += '<div class="goal sci"><div class="gh"><b>Why the plan looks like this</b></div>' +
+    SCI.map(([t, d, u]) => '<details class="sciQ"><summary>' + esc(t) + '</summary><p>' + esc(d) + ' <a href="' + u + '" target="_blank" rel="noopener">Read the study</a></p></details>').join('') + '</div>';
+  el.innerHTML = h;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.gbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#bodyEdit')) return;
+  const b = bodyP();
+  openPicker({title: 'Age, height, weight', cols: [
+      {vals: rangeOf(16, 70, 1), val: b.age, unit: 'yr', label: 'Age'},
+      {vals: rangeOf(58, 80, 1), val: b.hIn, fmt: v => Math.floor(v / 12) + '′' + (v % 12) + '″', label: 'Height'},
+      {vals: rangeOf(100, 260, 1), val: Math.round(curLb()), unit: 'lb', label: 'Weight'}],
+    onDone: ([a, hh, w]) => { b.age = a; b.hIn = hh; b.lb = w; save(); drawScience(); }});
+});
+
 $('goals').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const G = goals();
@@ -1917,7 +1997,7 @@ function habitStats() {
 }
 function drawProgress() {
   $('progSince').textContent = 'Since ' + MON[START.getMonth()] + ' ' + START.getDate();
-  drawHighlights(); drawGoals(); drawStrength(); drawConsistency(); drawBodyCharts(); drawSteps(); habitStats();
+  drawHighlights(); drawGoals(); drawScience(); drawStrength(); drawConsistency(); drawBodyCharts(); drawSteps(); habitStats();
   countUp($('pDone'), Object.keys(state.done).length); countUp($('pBest'), streaks().best);
 }
 $('wBtn').addEventListener('click', openWeigh);

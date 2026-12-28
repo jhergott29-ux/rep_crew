@@ -41,9 +41,11 @@ function start() {
   /* ---------- materials ---------- */
   // Satin finish like a jointed artist's mannequin: warm limbs, teal-grey joints
   const M = {
-    body: new THREE.MeshPhysicalMaterial({color: 0xe9e5de, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: 0xffffff}),
-    joint: new THREE.MeshPhysicalMaterial({color: 0x8fb3b6, roughness: 0.35, clearcoat: 0.4}),
-    face: new THREE.MeshPhysicalMaterial({color: 0x23474c, roughness: 0.25, clearcoat: 0.8}),
+    skin: new THREE.MeshPhysicalMaterial({color: 0xd9a77f, roughness: 0.55, sheen: 0.4, sheenColor: 0xffd9c0, sheenRoughness: 0.6}),
+    shirt: new THREE.MeshPhysicalMaterial({color: 0x1d8a95, roughness: 0.8, sheen: 0.6, sheenColor: 0x9fe3e8}),
+    shorts: new THREE.MeshPhysicalMaterial({color: 0x26343b, roughness: 0.85, sheen: 0.4, sheenColor: 0x6b7f88}),
+    hair: new THREE.MeshPhysicalMaterial({color: 0x3a2a20, roughness: 0.7, sheen: 0.5, sheenColor: 0x8a6a50}),
+    shoe: new THREE.MeshPhysicalMaterial({color: 0xf1f3f4, roughness: 0.5, clearcoat: 0.3}),
     pad: new THREE.MeshStandardMaterial({color: 0x2f4c51, roughness: 0.7}),
     steel: new THREE.MeshStandardMaterial({color: 0x9aa0ad, roughness: 0.3, metalness: 0.85}),
     iron: new THREE.MeshStandardMaterial({color: 0x1197a3, roughness: 0.38, metalness: 0.2}),
@@ -59,14 +61,14 @@ function start() {
   const seg = (r0, r1, mat, sx = 1, sz = 1, k = 1.3) => { const g = new THREE.CylinderGeometry(r1 * k, r0 * k, 1, 24, 1); const m = sh(new THREE.Mesh(g, mat)); m.userData.s = [sx, sz]; scene.add(m); return m; };
   const ball = (r, mat, sx = 1, sy = 1, sz = 1, k = 1.28) => { const m = sh(new THREE.Mesh(new THREE.SphereGeometry(r * k, 28, 20), mat)); m.scale.set(sx, sy, sz); scene.add(m); return m; };
   const ell = mat => { const m = sh(new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), mat)); scene.add(m); return m; };
-  const shoe = () => { const g = new THREE.CapsuleGeometry(0.068, 0.2, 8, 16); g.scale(1, 1, 1.25); const m = sh(new THREE.Mesh(g, M.body)); scene.add(m); return m; };
+  const shoe = () => { const g = new THREE.CapsuleGeometry(0.068, 0.2, 8, 16); g.scale(1, 1, 1.25); const m = sh(new THREE.Mesh(g, M.shoe)); scene.add(m); return m; };
   const rig = {
-    head: ell(M.body), visor: ell(M.face), neck: seg(0.07, 0.065, M.joint),
-    chest: ell(M.body), belly: ell(M.body), pelvis: ell(M.body),
-    ua: [seg(0.1, 0.082, M.body), seg(0.1, 0.082, M.body)], fa: [seg(0.078, 0.058, M.body), seg(0.078, 0.058, M.body)],
-    th: [seg(0.155, 0.112, M.body), seg(0.155, 0.112, M.body)], sn: [seg(0.108, 0.07, M.body), seg(0.108, 0.07, M.body)],
-    sJ: [ball(0.1, M.joint), ball(0.1, M.joint)], eJ: [ball(0.08, M.joint), ball(0.08, M.joint)], hand: [ell(M.body), ell(M.body)],
-    hipJ: [ball(0.115, M.joint), ball(0.115, M.joint)], kJ: [ball(0.092, M.joint), ball(0.092, M.joint)], aJ: [ball(0.068, M.joint), ball(0.068, M.joint)],
+    head: ell(M.skin), hair: ell(M.hair), nose: ell(M.skin), ears: [ell(M.skin), ell(M.skin)], neck: seg(0.075, 0.07, M.skin),
+    yoke: ell(M.shirt), chest: ell(M.shirt), belly: ell(M.shirt), pelvis: ell(M.shorts),
+    sleeve: [seg(0.118, 0.106, M.shirt), seg(0.118, 0.106, M.shirt)], ua: [seg(0.1, 0.082, M.skin), seg(0.1, 0.082, M.skin)], fa: [seg(0.076, 0.056, M.skin), seg(0.076, 0.056, M.skin)],
+    th: [seg(0.165, 0.14, M.shorts), seg(0.165, 0.14, M.shorts)], thl: [seg(0.122, 0.104, M.skin), seg(0.122, 0.104, M.skin)], sn: [seg(0.104, 0.068, M.skin), seg(0.104, 0.068, M.skin)],
+    sJ: [ball(0.1, M.shirt), ball(0.1, M.shirt)], eJ: [ball(0.068, M.skin), ball(0.068, M.skin)], hand: [ell(M.skin), ell(M.skin)],
+    hipJ: [ball(0.12, M.shorts), ball(0.12, M.shorts)], kJ: [ball(0.085, M.skin), ball(0.085, M.skin)], aJ: [ball(0.058, M.skin), ball(0.058, M.skin)],
     foot: [shoe(), shoe()]
   };
   const place = (m, a, b) => {
@@ -105,33 +107,37 @@ function start() {
     n2.set(u.y * f, -u.x * f, 0);
     // torso: rib cage, waist, pelvis as overlapping ellipsoids
     const chestTop = S.clone().addScaledVector(u, 0.06), chestBot = S.clone().lerp(Mid, 1.15);
-    placeEll(rig.chest, chestBot, chestTop, 0.2, 0.36, 1.08);
+    placeEll(rig.chest, chestBot, chestTop, 0.25, 0.42, 1.08);
+    rig.yoke.position.copy(S).addScaledVector(u, -0.05); rig.yoke.quaternion.copy(rig.chest.quaternion); rig.yoke.scale.set(0.18, 0.14, 0.54);
     rig.chest.position.addScaledVector(n2, 0.03);
-    placeEll(rig.belly, Pp.clone().lerp(Mid, 0.25), Mid.clone().lerp(S, 0.1), 0.17, 0.29, 1.15);
-    placeEll(rig.pelvis, Pp.clone().addScaledVector(u, -0.12), Pp.clone().addScaledVector(u, 0.14), 0.2, 0.31, 1.1);
-    // neck and head, with a visor that shows which way the face points
+    placeEll(rig.belly, Pp.clone().lerp(Mid, 0.25), Mid.clone().lerp(S, 0.1), 0.2, 0.34, 1.15);
+    placeEll(rig.pelvis, Pp.clone().addScaledVector(u, -0.12), Pp.clone().addScaledVector(u, 0.14), 0.22, 0.35, 1.1);
+    // neck and head: hair at the back, nose shows which way the face points
     const neckTop = H.clone().lerp(S, 0.5);
     place(rig.neck, S, neckTop);
     const hu = new THREE.Vector3().subVectors(H, S).normalize();
-    rig.head.position.copy(H); rig.head.quaternion.setFromUnitVectors(UP, hu); rig.head.scale.set(0.25, 0.3, 0.23);
+    rig.head.position.copy(H); rig.head.quaternion.setFromUnitVectors(UP, hu); rig.head.scale.set(0.235, 0.28, 0.215);
     const hn = new THREE.Vector3(hu.y * f, -hu.x * f, 0);
-    rig.visor.position.copy(H).addScaledVector(hn, 0.17).addScaledVector(hu, 0.04);
-    rig.visor.quaternion.copy(rig.head.quaternion); rig.visor.scale.set(0.1, 0.07, 0.17);
+    rig.hair.position.copy(H).addScaledVector(hn, -0.035).addScaledVector(hu, 0.05);
+    rig.hair.quaternion.copy(rig.head.quaternion); rig.hair.scale.set(0.228, 0.255, 0.225);
+    rig.nose.position.copy(H).addScaledVector(hn, 0.225).addScaledVector(hu, -0.01);
+    rig.nose.quaternion.copy(rig.head.quaternion); rig.nose.scale.set(0.035, 0.05, 0.03);
+    rig.ears.forEach((e, i) => { e.position.copy(H); e.position.z = (i ? -1 : 1) * 0.215; e.quaternion.copy(rig.head.quaternion); e.scale.set(0.045, 0.065, 0.025); });
     // arms
     [['ea', 'ha', SW], ['eb', 'hb', -SW]].forEach(([e, h, z], i) => {
       const s = S.clone(); s.z = z * 0.95; s.addScaledVector(u, -0.04);
       const E = V(P[e], z * 0.97), Hh = V(P[h], z * 0.93);
       rig.sJ[i].position.copy(s); rig.eJ[i].position.copy(E);
-      place(rig.ua[i], s, E); place(rig.fa[i], E, Hh);
+      const sl = s.clone().lerp(E, 0.42); place(rig.sleeve[i], s, sl); place(rig.ua[i], sl.clone().lerp(s, 0.05), E); place(rig.fa[i], E, Hh);
       const fd = new THREE.Vector3().subVectors(Hh, E).normalize();
-      rig.hand[i].position.copy(Hh).addScaledVector(fd, 0.05); rig.hand[i].quaternion.setFromUnitVectors(UP, fd); rig.hand[i].scale.set(0.075, 0.11, 0.06);
+      rig.hand[i].position.copy(Hh).addScaledVector(fd, 0.05); rig.hand[i].quaternion.setFromUnitVectors(UP, fd); rig.hand[i].scale.set(0.08, 0.115, 0.06);
     });
     // legs; feet near the floor sit flat, others point perpendicular to the shin
     [['ka', 'fa'], ['kb', 'fb']].forEach(([k, fk], i) => {
       const z = i ? -HW : HW, hp = Pp.clone(); hp.z = z;
       const K = V(P[k], z), F = V(P[fk], z);
       rig.hipJ[i].position.copy(hp); rig.kJ[i].position.copy(K); rig.aJ[i].position.copy(F);
-      place(rig.th[i], hp, K); place(rig.sn[i], K, F);
+      const mid = hp.clone().lerp(K, 0.55); place(rig.th[i], hp, mid); place(rig.thl[i], mid.clone().lerp(hp, 0.04), K); place(rig.sn[i], K, F);
       const d = new THREE.Vector3(F.x - K.x, F.y - K.y, 0).normalize();
       if (F.y < 0.22 && Math.abs(d.y) > 0.35) fw3.set(f, 0, 0);              // planted: flat on the floor
       else fw3.set(-d.y * f, d.x * f, 0).normalize();                       // in the air: perpendicular to the shin
