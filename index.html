@@ -438,6 +438,7 @@ h2.sec{font-size:22px;margin:32px 0 10px}
 .recov{text-align:center;flex-direction:column;align-items:center;gap:6px;width:100%}
 .recov .rdot{margin:0}
 .recov[hidden]{display:none}
+.watchBtn{margin:4px 0 0!important}
 .moves li{row-gap:2px}
 /* buttons: filled for the one primary action, gray-filled with tinted text otherwise (buttons.md › Style) */
 button.btn,a.btn{border:0!important;background:var(--fill);color:var(--brand);font:600 17px var(--sys);border-radius:12px;min-height:44px;padding:10px 18px}
@@ -1008,6 +1009,7 @@ const clean = d => {
   if (d.journal === false) s.journal = false;
   if (typeof d.healthKey === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(d.healthKey)) s.healthKey = d.healthKey;
   if (d.hkWork === true) s.hkWork = true;
+  if (d.watchWork === true) s.watchWork = true;
   if (d.hkSkip && typeof d.hkSkip === 'object') { s.hkSkip = {}; for (const k in d.hkSkip) if (/^\d{4}-\d\d-\d\d$/.test(k)) s.hkSkip[k] = 1; }
   if (d.notif && typeof d.notif === 'object') { s.notif = {}; ['weigh','workout','journal'].forEach(n => { if (d.notif[n] === false) s.notif[n] = false; }); }
   if (typeof d.gear === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.gear)) s.gear = d.gear;
@@ -1482,6 +1484,7 @@ function drawPlayer() {
   body.innerHTML = '<div class="' + slideCls() + '"><h2 id="plName" class="plh">' + esc(x.n) + '</h2>' +
     '<div class="meta">' + esc(x.g) + '. Target ' + esc(x.r) + (/[a-z]/i.test(x.r) ? '' : ' reps') + ', ' + RESTS[ph] + ' sec rest.</div>' +
     (REDUCE ? figs(x) : animSvg(x, 'big')) +
+    (state.watchWork && !DEMO && !PL.watch ? '<a class="btn big watchBtn" href="' + watchLink() + '" data-watch>⌚ Start Watch workout</a>' : '') +
     '<div class="sug"><div class="sugT">Suggested today</div><div class="sugV">' + esc(sugTxt(x, sg)) + '</div><div class="note">' + esc(sg.why) + '</div></div>' +
     '<div class="sets2" id="sets2">' + a.map((z, j) => setRow(x, sg, z, j)).join('') + '</div>' +
     '<div class="setTools"><button class="btn" type="button" id="addSet">+ Set</button><button class="btn" type="button" id="rmSet"' + (a.length < 2 ? ' disabled' : '') + '>− Set</button><button class="btn" type="button" id="restNow">Rest ' + RESTS[ph] + 's</button></div>' +
@@ -1517,7 +1520,7 @@ function drawSummary() {
     '<div class="sumgrid"><div class="tile"><span class="big-n" id="sumT">' + fmtClock(secs) + '</span><small>total time</small></div><div class="tile"><span class="big-n" id="sumS">0</span><small>sets</small></div>' +
     '<div class="tile"><span class="big-n" id="sumV">0</span><small>pounds moved</small></div><div class="tile"><span class="big-n" id="sumP">0</span><small>' + (pbs.length === 1 ? 'new record' : 'new records') + '</small></div></div>' +
     (pbs.length ? '<p>Records: ' + pbs.map(id => esc(EX[id].n)).join(', ') + '.</p>' : '<p class="note">Beat a weight from a past session to set a record.</p>') +
-    (state.hkWork && !DEMO ? '<a class="btn big" href="' + hkLink(secs) + '">Add to Apple Health</a>' : '') +
+    (state.hkWork && !DEMO && !PL.watch ? '<a class="btn big" href="' + hkLink(secs) + '">Add to Apple Health</a>' : '') +
     '<button class="btn primary big" type="button" data-routine="cool" data-k="' + esc(k) + '">Start the cool-down</button></div>';
   countUp($('sumS'), sets); countUp($('sumV'), vol, nf); countUp($('sumP'), pbs.length);
   confetti();
@@ -1578,6 +1581,7 @@ function updateSetRow(j) {
   el.className = nw.className; el.innerHTML = nw.innerHTML;
 }
 $('plBody').addEventListener('click', e => {
+  if (e.target.closest('[data-watch]') && PL) { PL.watch = 1; setTimeout(() => { const w = document.querySelector('.watchBtn'); if (w) w.remove(); }, 400); toast('Starting on your Watch. End it there when you finish.'); return; }
   const b = e.target.closest('button'); if (!b || !PL || PL.summary) return;
   if (b.id === 'holdBtn') { startRest(Number(b.dataset.secs), 'Hold', 'Breathe slow. The timer beeps at the end.'); return; }
   if (PL.mode !== 'w') return;
@@ -2159,7 +2163,8 @@ $('mdBody').addEventListener('click', e => {
 /* ---------- Apple Health bridge (through Shortcuts) ---------- */
 let HEALTH = {};
 const HK_FN = () => (CFG ? CFG.url : '') + '/functions/v1/health';
-const SC_LOG = 'Rep Crew Log Workout', SC_SYNC = 'Rep Crew Health Sync';
+const SC_LOG = 'Rep Crew Log Workout', SC_SYNC = 'Rep Crew Health Sync', SC_WATCH = 'Rep Crew Watch Workout';
+const watchLink = () => 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC_WATCH);
 async function loadHealth() {
   if (!window.SB || !window.ME) return;
   try {
@@ -2258,12 +2263,19 @@ function openHealth() {
     '<li><b>Get Numbers from Input</b>: Shortcut Input. That’s the workout length in minutes.</li>' +
     '<li><b>Calculate</b>: Numbers × 5 (a rough calorie estimate for lifting at your size).</li>' +
     '<li><b>Log Workout</b>: Type Traditional Strength Training, Duration = Numbers minutes, Calories = Calculation Result.</li></ol>' +
+    '<h2 class="sec">3. Record on your Apple Watch</h2><p class="note">Lets one tap in the workout screen start a Strength workout on your Watch, so it tracks heart rate and calories live. New Shortcut named exactly <b>' + SC_WATCH + '</b>:</p><ol class="steps">' +
+    '<li>Search for <b>Start Workout</b> (from the Workout app) and add it.</li>' +
+    '<li>Tap the workout type and choose <b>Traditional Strength Training</b>. Leave the goal open.</li>' +
+    '<li>Tap the shortcut name at the top → <b>Details</b> (ⓘ) → turn on <b>Show on Apple Watch</b>.</li></ol>' +
+    '<p class="note">If tapping the button on your phone doesn’t start the Watch, run it from the Watch instead: add the Shortcuts complication to your watch face, or say “Hey Siri, Rep Crew Watch Workout.” End the workout on the Watch when you finish.</p>' +
+    '<div class="set-row" style="margin-top:10px"><span>Show “Start Watch workout” in the workout screen<small>Your Watch records the workout, so the “Add to Apple Health” button is hidden to avoid counting it twice.</small></span><button type="button" class="switch" id="watchSw" role="switch" aria-checked="' + !!state.watchWork + '" aria-label="Show Start Watch workout button"></button></div>' +
     '<div class="set-row" style="margin-top:10px"><span>Show “Add to Apple Health” after workouts<small>One tap on the summary screen runs this Shortcut.</small></span><button type="button" class="switch" id="hkWorkSw" role="switch" aria-checked="' + !!state.hkWork + '" aria-label="Show Add to Apple Health after workouts"></button></div>');
 }
 $('hkBtn').addEventListener('click', openHealth);
 $('mdBody').addEventListener('click', e => {
   const c = e.target.closest('[data-copy]');
   if (c) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = 'Copied'; setTimeout(() => { c.textContent = c.dataset.copy.startsWith('http') ? 'Copy URL' : 'Copy'; }, 1500); }).catch(() => {}); return; }
+  if (e.target.closest('#watchSw')) { state.watchWork = !state.watchWork; e.target.closest('#watchSw').setAttribute('aria-checked', String(state.watchWork)); save(); return; }
   if (e.target.closest('#hkWorkSw')) { state.hkWork = !state.hkWork; e.target.closest('#hkWorkSw').setAttribute('aria-checked', String(state.hkWork)); save(); hkNote(); }
 });
 const hkLink = secs => 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC_LOG) + '&input=text&text=' + Math.max(1, Math.round(secs / 60));
