@@ -554,6 +554,14 @@ table th,table td{text-align:center}
 .sciQ{border-top:.5px solid rgba(128,128,128,.3);padding:11px 0}
 .sciQ summary{cursor:pointer;font-weight:600;list-style:none}.sciQ summary::-webkit-details-marker{display:none}
 .sciQ p{margin:8px 0 0;opacity:.75;font-size:15px;line-height:1.4}.sciQ a{color:var(--brand)}
+
+/* duration picker */
+.durGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.durOpt{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:76px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s var(--out),border-color .2s}
+.durOpt:first-child{grid-column:1/-1}
+.durOpt b{font:700 19px var(--round,var(--sys))}.durOpt span{font-size:13px;opacity:.65}
+.durOpt.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.durOpt:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1420,7 +1428,7 @@ function drawToday() {
   watchAnims($('tdStage'));
 }
 $('tdMoves').addEventListener('click', e => { const li = e.target.closest('[data-mv]'); if (!li) return; tdSel = Number(li.dataset.mv); drawToday(); });
-$('tdGo').addEventListener('click', e => { const k = key(today); if ($('tdGo').dataset.act === 'w') startWorkout(k, $('tdGo')); else startRoutine(k, 'morning', $('tdGo')); });
+$('tdGo').addEventListener('click', e => { const k = key(today); if ($('tdGo').dataset.act === 'w') openDuration(k, $('tdGo')); else startRoutine(k, 'morning', $('tdGo')); });
 $('qWeigh').addEventListener('click', openWeigh);
 function openWeigh() {
   const last = state.weights[state.weights.length - 1], tk = key(today), cur = state.weights.find(x => x.d === tk) || last, v = cur ? cur.lb : 155;
@@ -1438,7 +1446,7 @@ function openWeigh() {
 /* ---------- workout player: running clock, rest that doesn't stop it, wheel inputs ---------- */
 let PL = null, clockIv = null, restIv = null, restEnd = 0, restTotal = 0, actx = null;
 const LIVE = 'rcLive';
-const keepLive = () => { if (DEMO) return; try { if (PL && !PL.summary) localStorage.setItem(LIVE, JSON.stringify({mode: PL.mode, k: PL.k, rid: PL.rid, i: PL.i, t0: PL.t0})); else localStorage.removeItem(LIVE); } catch (e) {} };
+const keepLive = () => { if (DEMO) return; try { if (PL && !PL.summary) localStorage.setItem(LIVE, JSON.stringify({mode: PL.mode, k: PL.k, rid: PL.rid, i: PL.i, t0: PL.t0, list: PL.mode === 'w' ? PL.list : undefined, sets: PL.sets || undefined, min: PL.min || undefined})); else localStorage.removeItem(LIVE); } catch (e) {} };
 function openPlayer(fromEl) {
   const pl = $('player');
   if (fromEl && !REDUCE) {
@@ -1451,10 +1459,15 @@ function openPlayer(fromEl) {
   clearInterval(clockIv); clockTick(); clockIv = setInterval(clockTick, 250);
 }
 function clockTick() { if (!PL) return; $('clk').textContent = fmtClock(((PL.tEnd || Date.now()) - PL.t0) / 1000); }
-function startWorkout(k, fromEl, resume) {
+function startWorkout(k, fromEl, resume, plan) {
   const p = PLAN[k]; if (!p) return;
   const t = state.done[k] || p.t, s = S[t]; if (!s || !s.ex.length) return;
-  PL = {mode: 'w', k, list: s.ex, i: resume ? resume.i || 0 : 0, t0: resume ? resume.t0 : Date.now(), ph: phaseOf(parse(k)), summary: false, dir: 0};
+  const fit = plan || (resume && resume.list ? {list: resume.list, sets: resume.sets || {}} : null);
+  PL = {mode: 'w', k, list: fit ? fit.list : s.ex, sets: fit ? fit.sets : null, min: plan ? Math.round(plan.sec / 60) : resume ? resume.min : null, i: resume ? resume.i || 0 : 0, t0: resume ? resume.t0 : Date.now(), ph: phaseOf(parse(k)), summary: false, dir: 0};
+  if (!resume) {                                     // re-picking a length resizes moves you haven't started
+    const lg = state.logs[k] || {};
+    PL.list.forEach(id => { const a = lg[id], n = PL.sets && PL.sets[id] || nSets(id, PL.ph); if (a && !a.some(z => z.d) && a.length !== n) delete lg[id]; });
+  }
   openPlayer(fromEl); drawPlayer(); keepLive();
 }
 function startRoutine(k, rid, fromEl, resume) {
@@ -1464,7 +1477,7 @@ function startRoutine(k, rid, fromEl, resume) {
 }
 function setsFor(id) {
   const k = PL.k; state.logs[k] = state.logs[k] || {};
-  if (!state.logs[k][id]) state.logs[k][id] = Array.from({length: nSets(id, PL.ph)}, () => ({w: null, r: null, d: 0}));
+  if (!state.logs[k][id]) state.logs[k][id] = Array.from({length: PL.sets && PL.sets[id] || nSets(id, PL.ph)}, () => ({w: null, r: null, d: 0}));
   return state.logs[k][id];
 }
 const secsOf = d => { const m = String(d).match(/(\d+)\s*(?:–\s*\d+\s*)?(sec|min)/); if (!m) return 0; return +m[1] * (m[2] === 'min' ? 60 : 1); };
@@ -1636,7 +1649,7 @@ $('plClose').addEventListener('click', () => {
 });
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
-  const b = e.target.closest('[data-start]'); if (b) { if (PL) { clearInterval(clockIv); } startWorkout(b.dataset.start, b); return; }
+  const b = e.target.closest('[data-start]'); if (b) { if (PL) { clearInterval(clockIv); } openDuration(b.dataset.start, b); return; }
   const r = e.target.closest('[data-routine]'); if (r && /^\d{4}-\d\d-\d\d$/.test(r.dataset.k)) { startRoutine(r.dataset.k, r.dataset.routine, r); return; }
 });
 
@@ -1846,6 +1859,63 @@ function drawGoals() {
   requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.gbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
 }
 const startW_ = id => startW(EX[id]);
+/* ===== pick a duration: add or remove moves and sets to fit ===== */
+const EXTRA = {
+  UA: ['hc','lr','ip','csr','llr','pl'], UB: ['curl','bp','row','sp','dc','llr'],
+  LA: ['bss','kbs','dc','llr','spk'], LB: ['gs','rdl','ht','dc','bug'],
+  BU: ['bwpu','mc','spk','bug'], BL: ['gb','bsq','mc','pl'], CI: ['ht','rdl','lr','dc','pl']};
+const ABS = ['dc','llr','pl','bug','spk','mc'];
+const keyMove = id => COMPOUND.includes(id) || PRIORITY.includes(id) || ABS.includes(id);   // abs are a goal: always keep one
+const workSec = id => isTime(EX[id]) ? (secsOf(EX[id].r) || 40) : 45;
+const estSec = (list, sets) => 60 + list.reduce((t, id) => { const n = sets[id]; return t + n * workSec(id) + (n - 1) * restOf(id) + 60; }, 0);
+function fitPlan(t, base, ph, min) {
+  const target = min * 60, list = [...base], sets = {}; base.forEach(id => { sets[id] = nSets(id, ph); });
+  const est = () => estSec(list, sets), rev = () => [...list].reverse();
+  if (est() > target) {
+    const steps = [
+      () => { for (const id of rev()) if (!keyMove(id) && sets[id] > 2) { sets[id]--; return 1; } },
+      () => { for (const id of rev()) if (!keyMove(id) && list.length > 2) { list.splice(list.indexOf(id), 1); delete sets[id]; return 1; } },
+      () => { for (const id of rev()) if (sets[id] > 2) { sets[id]--; return 1; } },
+      () => { const ab = list.find(id => ABS.includes(id)), c = rev().find((id, j) => id !== ab && list.indexOf(id) > 0);
+              if (c && list.length > 2) { list.splice(list.indexOf(c), 1); delete sets[c]; return 1; } },
+      () => { for (const id of rev()) if (sets[id] > 1) { sets[id]--; return 1; } }];
+    for (const st of steps) while (est() > target && st()) {}
+  } else {
+    const tryAdd = id => { sets[id]++; if (est() <= target) return 1; sets[id]--; };
+    for (const pass of [keyMove, () => true]) {           // goal and big moves first, up to 4 sets
+      let grew = 1; while (grew) { grew = 0; for (const id of list) if (pass(id) && sets[id] < 4 && tryAdd(id)) grew = 1; }
+      if (pass === keyMove) {                               // then new moves from the same kind of day
+        for (const id of (EXTRA[t] || []).filter(id => EX[id] && !list.includes(id))) {
+          list.push(id); sets[id] = Math.max(2, SETS[ph]);
+          if (est() > target) { sets[id] = 2; if (est() > target) { list.pop(); delete sets[id]; break; } }
+        }
+      }
+    }
+  }
+  return {list, sets, sec: est()};
+}
+function openDuration(k, fromEl) {
+  const p = PLAN[k]; if (!p) return;
+  const t = state.done[k] || p.t, s = S[t]; if (!s || !s.ex.length) return;
+  const ph = phaseOf(parse(k)), base = {}; s.ex.forEach(id => { base[id] = nSets(id, ph); });
+  const planned = Math.round(estSec(s.ex, base) / 60), last = state.lastMin;
+  const opts = [...new Set([15, 20, 30, 45, 60])].map(m => [m, fitPlan(t, s.ex, ph, m)]);
+  const sum = r => r.list.length + ' moves · ' + r.list.reduce((a, id) => a + r.sets[id], 0) + ' sets';
+  MD = {k, fromEl, t, ph, opts: Object.fromEntries(opts)};
+  openModal('How long do you have?',
+    '<p class="note">' + esc(s.n) + '. Shorter keeps your big lifts and goal moves and trims the rest. Longer adds sets, then extra moves.</p>' +
+    '<div class="durGrid">' +
+    '<button type="button" class="durOpt' + (last ? '' : ' on') + '" data-dur="plan"><b>As planned</b><span>~' + planned + ' min · ' + s.ex.length + ' moves</span></button>' +
+    opts.map(([m, r]) => '<button type="button" class="durOpt' + (last === m ? ' on' : '') + '" data-dur="' + m + '"><b>' + m + ' min</b><span>' + sum(r) + '</span></button>').join('') +
+    '</div>');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dur]'); if (!b || !MD || !MD.opts) return;
+  const {k, fromEl, opts} = MD, v = b.dataset.dur, plan = v === 'plan' ? null : opts[v];
+  state.lastMin = plan ? +v : null; save(); closeModal();
+  startWorkout(k, fromEl, null, plan);
+});
+
 /* ===== tailored to Jack: per-move sets and rest, body-based targets, the research behind it ===== */
 const COMPOUND = ['bp','row','sp','gs','rdl','ht','bss','ip','csr','bwpu','bprow','bsq','rl','bwbss','gb','pk'];
 const PRIORITY = ['curl','hc','bpcurl','dc','llr'];   // goals: biceps and abs get one extra set
