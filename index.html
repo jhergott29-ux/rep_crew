@@ -269,8 +269,8 @@ mark.hl{background:none;color:inherit}
 
 /* ---------- tab bar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;height:var(--tabh);padding:6px max(10px,env(safe-area-inset-left)) env(safe-area-inset-bottom);background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--line)}
-.tabbar .in{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:520px;margin:0 auto;height:52px}
-.tabbar .pill{position:absolute;top:2px;left:0;width:25%;height:48px;padding:0 8px;transition:transform .45s var(--spring)}
+.tabbar .in{position:relative;display:grid;grid-template-columns:repeat(5,1fr);max-width:520px;margin:0 auto;height:52px}
+.tabbar .pill{position:absolute;top:2px;left:0;width:20%;height:48px;padding:0 8px;transition:transform .45s var(--spring)}
 .tabbar .pill::before{content:"";display:block;height:100%;border-radius:16px;background:var(--tint)}
 .tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;color:var(--muted);font:600 11px var(--sys);cursor:pointer;transition:color .25s}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
@@ -523,7 +523,7 @@ table th,table td{text-align:center}
 /* ---- floating Liquid Glass tab bar (functional layer only) ---- */
 .tabbar{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 16px calc(env(safe-area-inset-bottom) + 6px);height:auto;pointer-events:none}
 .tabbar .in{pointer-events:auto;height:62px;max-width:420px;border-radius:999px;padding:5px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 8px 30px rgba(0,0,0,.14),inset 0 0 0 .5px var(--line)}
-.tabbar .pill{top:5px;left:5px;width:calc(25% - 2.5px);height:52px;padding:0}
+.tabbar .pill{top:5px;left:5px;width:calc(20% - 2px);height:52px;padding:0}
 .tabbar .pill::before{border-radius:999px;background:var(--fill)}
 .tab{font:600 10px var(--sys);letter-spacing:0}
 .tab svg{width:25px;height:25px}
@@ -568,6 +568,33 @@ table th,table td{text-align:center}
 .resumeBar[hidden]{display:none}
 .resumeBar b{display:block;font-size:17px}.resumeBar span{font-size:14px;opacity:.7}
 .rbBtns{display:flex;gap:10px;width:100%}.rbBtns .btn{flex:1}
+
+/* meals */
+.mWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 16px}
+.mDay{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;border-radius:14px;border:1px solid transparent;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.mDay span{font-size:11px;opacity:.6;font-weight:600}.mDay b{font:700 17px var(--round,var(--sys))}
+.mDay i{display:block;width:60%;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--brand) calc(var(--f)*100%),color-mix(in srgb,var(--muted) 25%,transparent) 0)}
+.mDay.today span{color:var(--brand);opacity:1}.mDay.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.mSum .mTot{margin:4px 0 12px}.mTotH{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mTotH b{font:700 17px var(--round,var(--sys))}.mTotH small{font-weight:500;opacity:.6;font-size:13px}
+.mBar{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--muted) 18%,transparent);margin:6px 0 4px;overflow:hidden}
+.mBar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand);transition:width .5s var(--out)}
+.mBar i.pl{background:color-mix(in srgb,var(--brand) 28%,transparent)}
+.mSum .note,.mPrep .note{text-align:left}
+.mCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px;margin:10px 0;border-radius:18px;background:var(--surface);transition:opacity .25s}
+.mCard.done{opacity:.72}
+.mSlot{font-size:13px;font-weight:600;color:var(--brand)}
+.mName{border:0;background:none;color:var(--ink);font:700 18px var(--sys);cursor:pointer;padding:2px 4px;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 40%,transparent);text-underline-offset:4px}
+.mMeta{font-size:14px;opacity:.65}
+.mBtns{display:flex;gap:8px;width:100%;margin-top:8px}.mBtns .btn{flex:1}
+.mPrep .btn{width:100%;margin-top:6px}
+.gStore{margin:16px 0 6px;font-size:15px;text-align:left}
+.gItem{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:.5px solid color-mix(in srgb,var(--muted) 30%,transparent);text-align:left;cursor:pointer}
+.gItem input{width:22px;height:22px;min-height:0;accent-color:var(--brand);flex:none}
+.gItem span{flex:1}.gItem small,.mIng small{opacity:.65;white-space:nowrap}
+.gItem.got span{text-decoration:line-through;opacity:.5}
+.mIng{list-style:none;padding:0;margin:0;text-align:left}.mIng li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:.5px solid color-mix(in srgb,var(--muted) 30%,transparent)}
+.mSteps{text-align:left;padding-left:22px;margin:0;line-height:1.45}.mSteps li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -648,6 +675,11 @@ table th,table td{text-align:center}
   </section>
 
   <!-- ======== PROGRESS ======== -->
+  <section class="view" id="vMeals" aria-labelledby="mealsH" hidden>
+    <header class="tophead"><p class="date">This week</p><h1 id="mealsH">Meals</h1><p class="sub" id="mealsSub"></p></header>
+    <div id="mealsBody"></div>
+  </section>
+
   <section class="view" id="vProg" aria-labelledby="progH" hidden>
     <header class="tophead"><p class="date" id="progSince"></p><h1 id="progH">Progress</h1></header>
     <ul class="hl" id="highlights"></ul>
@@ -683,6 +715,7 @@ table th,table td{text-align:center}
   <button type="button" class="tab on" role="tab" data-tab="today" aria-selected="true" aria-controls="vToday"><svg viewBox="0 0 24 24"><path d="M6 12h12M3.5 9v6M20.5 9v6M6 7.5v9M18 7.5v9"/></svg>Today</button>
   <button type="button" class="tab" role="tab" data-tab="plan" aria-selected="false" aria-controls="vPlan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plan</button>
   <button type="button" class="tab" role="tab" data-tab="lib" aria-selected="false" aria-controls="vLib"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Library</button>
+  <button type="button" class="tab" role="tab" data-tab="meals" aria-selected="false" aria-controls="vMeals"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M16 21V3c2.2 1.2 3.5 4 3.5 7.5 0 1.4-.9 2.5-2.2 2.5H16"/></svg>Meals</button>
   <button type="button" class="tab" role="tab" data-tab="prog" aria-selected="false" aria-controls="vProg"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg>Progress</button>
 </div></nav>
 
@@ -1037,6 +1070,13 @@ const clean = d => {
   if (d.journal === false) s.journal = false;
   if (d.body && typeof d.body === 'object') { const b = {}; if (isFinite(d.body.age)) b.age = +d.body.age; if (isFinite(d.body.hIn)) b.hIn = +d.body.hIn; if (isFinite(d.body.lb)) b.lb = +d.body.lb; s.body = b; }
   if ([15, 20, 30, 45, 60].includes(Number(d.lastMin))) s.lastMin = Number(d.lastMin);
+  if (d.meals && typeof d.meals === 'object') {
+    const D = /^\d{4}-\d\d-\d\d$/, o = {plan: {}, ate: {}, groc: {}}, M = d.meals;
+    for (const k in M.plan || {}) if (D.test(k) && M.plan[k] && typeof M.plan[k] === 'object') { const x = {}; for (const sl of ['b', 'l', 'd', 's']) if (typeof M.plan[k][sl] === 'string' && M.plan[k][sl].length < 12) x[sl] = M.plan[k][sl]; o.plan[k] = x; }
+    for (const k in M.ate || {}) if (D.test(k) && M.ate[k] && typeof M.ate[k] === 'object') { const x = {}; for (const sl of ['b', 'l', 'd', 's']) if (M.ate[k][sl]) x[sl] = 1; o.ate[k] = x; }
+    for (const k in M.groc || {}) if (D.test(k) && M.groc[k] && typeof M.groc[k] === 'object') { const x = {}; for (const g in M.groc[k]) if (g.length < 80) x[g] = 1; o.groc[k] = x; }
+    s.meals = o;
+  }
   if (d.live && typeof d.live === 'object' && /^\d{4}-\d\d-\d\d$/.test(d.live.k) && ['w', 'r'].includes(d.live.mode) && isFinite(d.live.t0)) {
     const v = d.live, o = {mode: v.mode, k: v.k, i: Math.max(0, +v.i || 0), t0: +v.t0, at: +v.at || +v.t0, el: +v.el || 0, dev: String(v.dev || '').slice(0, 12), devName: String(v.devName || '').slice(0, 12)};
     if (v.mode === 'r' && typeof v.rid === 'string') o.rid = v.rid;
@@ -1515,6 +1555,7 @@ async function pullCloud() {
     toast('Continued on your ' + (state.live.devName || 'other device'));
   }
   if (PL) drawPlayer();
+  if (curTab === 'meals') drawMeals();
   if (JSON.stringify([state.done, state.logs]) !== prevDone || !PL) { applyStart(); render(); syncInputs(); drawRoutines(); }
   drawResume();
 }
@@ -1936,6 +1977,169 @@ function drawGoals() {
   requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.gbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
 }
 const startW_ = id => startW(EX[id]);
+/* ===== meals: a weekly plan built on Jack's routine, sized to his targets ===== */
+// i: [amount per serving, unit, item, store]   store: C = Costco, A = Aldi, T = Trader Joe's, '' = any
+const MEAL = {
+  // breakfast
+  shake:  {slot: 'b', n: 'Protein shake, banana, PB toast', kcal: 425, p: 28, min: 3,
+    i: [[1, '', 'Chobani 20g protein shake', 'C'], [1, '', 'banana', 'A'], [1, 'slice', 'whole wheat bread', 'A'], [1, 'tbsp', 'peanut butter', 'A']],
+    s: ['Toast the bread and spread the peanut butter.', 'Have it with the shake and the banana.']},
+  yog:    {slot: 'b', n: 'Greek yogurt, granola, berries', kcal: 380, p: 27, min: 3,
+    i: [[1, 'cup', 'plain 2% Greek yogurt', 'C'], [0.33, 'cup', 'granola', 'T'], [0.5, 'cup', 'frozen mixed berries', 'C'], [1, 'tsp', 'honey', '']],
+    s: ['Spoon the yogurt into a bowl.', 'Top with berries (thaw them in the fridge overnight, or microwave 30 sec), granola and a drizzle of honey.']},
+  eggs:   {slot: 'b', n: 'Cheesy spinach eggs on toast', kcal: 520, p: 33, min: 8,
+    i: [[3, '', 'eggs', 'C'], [1, 'handful', 'baby spinach', 'A'], [0.25, 'cup', 'shredded cheddar', 'A'], [2, 'slice', 'whole wheat bread', 'A']],
+    s: ['Whisk the eggs with a pinch of salt.', 'Wilt the spinach in a nonstick pan over medium heat, about 1 min.', 'Pour in the eggs and stir slowly until just set, 2–3 min. Fold in the cheese off the heat.', 'Serve on toast.']},
+  oats:   {slot: 'b', n: 'PB & berry overnight oats', kcal: 490, p: 27, min: 5,
+    i: [[0.5, 'cup', 'rolled oats', 'A'], [0.5, 'cup', 'plain 2% Greek yogurt', 'C'], [0.5, 'cup', 'milk', 'A'], [1, 'tbsp', 'chia seeds', 'T'], [1, 'tbsp', 'peanut butter', 'A'], [0.5, 'cup', 'frozen mixed berries', 'C']],
+    s: ['The night before: stir oats, yogurt, milk and chia together in a jar.', 'Swirl in the peanut butter, top with frozen berries, lid on, fridge.', 'Eat cold in the morning, or microwave 1 min.']},
+  // lunch (prep on Sunday: one batch covers the workweek)
+  chipb:  {slot: 'l', prep: 1, n: 'Chipotle chicken rice bowl', kcal: 650, p: 53, min: 15,
+    i: [[6, 'oz', 'Costco chipotle chicken', 'C'], [1, '', 'microwave rice cup (1 cup cooked)', 'C'], [0.5, 'cup', 'black beans', 'A'], [2, 'tbsp', 'guacamole', 'C'], [0.25, '', 'lime', 'A']],
+    s: ['Slice the chicken. Rinse and drain the beans.', 'Split rice, beans and chicken into 4 containers.', 'Pack guac and a lime wedge on the side so they stay fresh; add when you eat.', 'Microwave 2 min, stirring once.']},
+  teri:   {slot: 'l', prep: 1, n: 'Teriyaki chicken & broccoli', kcal: 580, p: 59, min: 25,
+    i: [[6, 'oz', 'chicken breast', 'C'], [1, '', 'microwave rice cup (1 cup cooked)', 'C'], [1, 'cup', 'broccoli florets', 'A'], [2, 'tbsp', 'teriyaki sauce', 'T']],
+    s: ['Cut the chicken into bite-size pieces.', 'Sear in a hot oiled pan 6–7 min until cooked through (165°F).', 'Add broccoli and a splash of water, cover 3 min.', 'Stir in the teriyaki sauce until glossy. Split over rice into 4 containers.']},
+  hgc:    {slot: 'l', prep: 1, n: 'Honey-garlic chicken & green beans', kcal: 620, p: 57, min: 25,
+    i: [[6, 'oz', 'chicken breast', 'C'], [1, '', 'microwave rice cup (1 cup cooked)', 'C'], [1, 'cup', 'green beans', 'A'], [1, 'tbsp', 'honey', ''], [1, 'tbsp', 'soy sauce', ''], [1, 'clove', 'garlic', 'A']],
+    s: ['Mix honey, soy sauce and minced garlic.', 'Cube the chicken and sear in an oiled pan 6–7 min.', 'Add green beans, cook 3–4 min, then pour in the sauce and let it bubble 1 min.', 'Split over rice into 4 containers.']},
+  lemon:  {slot: 'l', prep: 1, n: 'Lemon-herb chicken & potatoes', kcal: 560, p: 58, min: 35,
+    i: [[6, 'oz', 'chicken breast', 'C'], [7, 'oz', 'baby potatoes', 'A'], [1, 'cup', 'broccoli florets', 'A'], [0.25, '', 'lemon', 'A'], [1, 'tsp', 'olive oil', ''], [0.5, 'tsp', 'Italian seasoning', '']],
+    s: ['Heat oven to 425°F. Halve the potatoes; toss with oil, salt and seasoning.', 'Roast 15 min. Add chicken (seasoned the same) and broccoli to the pan.', 'Roast 18–20 min more until the chicken hits 165°F.', 'Squeeze lemon over everything and split into 4 containers.']},
+  quesa:  {slot: 'l', n: 'Chicken quesadilla with guac', kcal: 560, p: 45, min: 10,
+    i: [[1, '', 'large flour tortilla', 'A'], [4, 'oz', 'Costco chipotle chicken', 'C'], [0.33, 'cup', 'shredded cheddar', 'A'], [2, 'tbsp', 'guacamole', 'C']],
+    s: ['Chop the chicken. Scatter cheese and chicken over half the tortilla and fold.', 'Cook in a dry pan over medium, 2–3 min a side, until crisp and melted.', 'Cut in wedges; dip in guac.']},
+  trivL:  {slot: 'l', out: 1, n: 'Trivia leftovers: half wrap & fries', kcal: 650, p: 30, min: 2,
+    i: [], s: ['The other half of last night’s chicken wrap. Reheat the fries in an air fryer or a dry pan so they crisp back up.']},
+  chip:   {slot: 'l', out: 1, n: 'Chipotle: chicken bowl', kcal: 760, p: 52, min: 0,
+    i: [], s: ['Order: chicken, half white rice, black beans, lettuce, cheese, guac.', 'Double chicken adds about 180 kcal and 32 g protein if it’s a big training day.']},
+  // dinner
+  trivD:  {slot: 'd', out: 1, n: 'Trivia night: half chicken wrap & fries', kcal: 650, p: 30, min: 0,
+    i: [], s: ['Eat half, box the other half for tomorrow’s lunch.']},
+  salmon: {slot: 'd', n: 'Honey-garlic salmon, rice, green beans', kcal: 600, p: 38, min: 20,
+    i: [[5, 'oz', 'salmon fillet', 'C'], [1, '', 'microwave rice cup (1 cup cooked)', 'C'], [1, 'cup', 'green beans', 'A'], [1, 'tbsp', 'honey', ''], [1, 'tbsp', 'soy sauce', ''], [1, 'clove', 'garlic', 'A']],
+    s: ['Heat oven to 400°F. Mix honey, soy and minced garlic.', 'Put salmon and green beans on a lined sheet pan; brush the glaze on the salmon, oil and salt the beans.', 'Bake 12–14 min until the salmon flakes.', 'Serve over rice.']},
+  beef:   {slot: 'd', n: 'Beef & broccoli stir fry', kcal: 590, p: 45, min: 20,
+    i: [[5, 'oz', 'flank or sirloin steak', 'C'], [1.5, 'cup', 'broccoli florets', 'A'], [1, '', 'microwave rice cup (1 cup cooked)', 'C'], [1.5, 'tbsp', 'soy sauce', ''], [1, 'tsp', 'cornstarch', ''], [1, 'clove', 'garlic', 'A']],
+    s: ['Slice the steak thin against the grain; toss with 1 tsp soy and the cornstarch.', 'Steam the broccoli in a covered pan with a splash of water, 3 min. Set aside.', 'Sear the beef in a very hot oiled pan in one layer, 1–2 min a side.', 'Add garlic, broccoli and the rest of the soy; toss 1 min. Serve over rice.']},
+  pesto:  {slot: 'd', n: 'Chicken pesto pasta', kcal: 610, p: 54, min: 20,
+    i: [[2, 'oz', 'dry pasta', 'A'], [5, 'oz', 'chicken breast', 'C'], [2, 'tbsp', 'basil pesto', 'T'], [1, 'handful', 'baby spinach', 'A'], [1, 'tbsp', 'grated parmesan', 'A']],
+    s: ['Boil the pasta in salted water.', 'Meanwhile cube and sear the chicken 6–7 min.', 'Drain pasta (save a splash of water) and add to the chicken with spinach and pesto.', 'Toss with the pasta water until glossy. Top with parmesan.']},
+  burger: {slot: 'd', n: 'Turkey burger & sweet potato wedges', kcal: 630, p: 40, min: 30,
+    i: [[5, 'oz', '93% lean ground turkey', 'C'], [1, '', 'burger bun', 'A'], [1, 'slice', 'cheddar', 'A'], [1, '', 'medium sweet potato', 'A'], [1, 'tsp', 'olive oil', '']],
+    s: ['Heat oven to 425°F. Cut the sweet potato into wedges, toss with oil and salt, roast 25 min, flipping once.', 'Season the turkey, form a patty, and cook in a pan 4–5 min a side to 165°F.', 'Melt cheese on top for the last minute. Serve on the bun with lettuce, onion or mustard as you like.']},
+  shrimp: {slot: 'd', n: 'Shrimp & egg fried rice', kcal: 620, p: 52, min: 15,
+    i: [[6, 'oz', 'frozen raw shrimp', 'C'], [1, '', 'microwave rice cup (1 cup cooked)', 'C'], [2, '', 'eggs', 'C'], [0.5, 'cup', 'frozen peas & carrots', 'A'], [1.5, 'tbsp', 'soy sauce', ''], [1, 'tsp', 'sesame oil', 'T']],
+    s: ['Thaw the shrimp under cold water. Scramble the eggs in an oiled pan; set aside.', 'Cook shrimp in the same pan, 2 min a side.', 'Add rice and peas & carrots; fry 3 min, pressing the rice flat so it crisps.', 'Stir in eggs, soy and sesame oil.']},
+  saus:   {slot: 'd', n: 'Sheet-pan chicken sausage & potatoes', kcal: 550, p: 35, min: 30,
+    i: [[2, '', 'chicken sausage links', 'T'], [7, 'oz', 'baby potatoes', 'A'], [1, 'cup', 'broccoli florets', 'A'], [1, 'tsp', 'olive oil', '']],
+    s: ['Heat oven to 425°F. Halve the potatoes, toss with oil and salt, roast 15 min.', 'Add sliced sausage and broccoli to the pan.', 'Roast 12–15 min more until everything browns.']},
+  // snacks
+  yogc:   {slot: 's', n: 'High-protein yogurt cup', kcal: 140, p: 18, min: 0, i: [[1, '', 'high-protein yogurt cup', 'C']], s: ['Grab and go.']},
+  cheese: {slot: 's', n: 'String cheese & Dot’s pretzels', kcal: 290, p: 16, min: 0, i: [[2, '', 'string cheese', 'C'], [1, 'oz', 'Dot’s pretzels', 'C']], s: ['Portion an ounce of pretzels (about a handful) so the bag doesn’t disappear.']},
+  apple:  {slot: 's', n: 'Apple & peanut butter', kcal: 285, p: 8, min: 2, i: [[1, '', 'apple', 'A'], [2, 'tbsp', 'peanut butter', 'A']], s: ['Slice and dip.']},
+  cott:   {slot: 's', n: 'Cottage cheese, honey & berries', kcal: 220, p: 24, min: 2, i: [[1, 'cup', '2% cottage cheese', 'A'], [0.25, 'cup', 'frozen mixed berries', 'C'], [1, 'tsp', 'honey', '']], s: ['Top and eat.']},
+  jerky:  {slot: 's', n: 'Beef jerky & an apple', kcal: 175, p: 10, min: 0, i: [[1, 'oz', 'beef jerky', 'C'], [1, '', 'apple', 'A']], s: ['Grab and go.']}};
+const SLOTS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
+const STORES = {C: 'Costco', A: 'Aldi', T: 'Trader Joe’s', '': 'Pantry / anywhere'};
+const BREAK = ['shake', 'yog', 'eggs', 'oats'], PREP = ['chipb', 'teri', 'hgc', 'lemon'], DIN = ['salmon', 'beef', 'pesto', 'burger', 'shrimp', 'saus'], SNK = ['yogc', 'cheese', 'cott', 'apple', 'jerky'];
+const mealsS = () => { const m = state.meals = state.meals && typeof state.meals === 'object' ? state.meals : {}; m.plan = m.plan || {}; m.ate = m.ate || {}; m.groc = m.groc || {}; return m; };
+const monOf = d => addD(d, -((d.getDay() + 6) % 7));
+const wkIdx = d => Math.round((monOf(d) - new Date(2026, 11, 28)) / 6048e5);
+function defMeal(d, slot) {
+  const dow = (d.getDay() + 6) % 7, w = ((wkIdx(d) % 24) + 24) % 24;
+  if (slot === 'b') return BREAK[(dow + w) % BREAK.length];
+  if (slot === 's') return SNK[(dow + w) % SNK.length];
+  if (slot === 'l') return dow === 1 ? 'trivL' : dow === 5 ? 'chip' : dow === 6 ? 'quesa' : PREP[w % PREP.length];
+  return dow === 0 ? 'trivD' : DIN[(dow - 1 + w) % DIN.length];
+}
+const mealOn = (d, slot) => { const p = mealsS().plan[key(d)]; const id = p && p[slot]; return MEAL[id] ? id : defMeal(d, slot); };
+function mealTargets() {
+  const b = bodyP(), lb = curLb(), kg = lb / 2.2046, tdee = (10 * kg + 6.25 * b.hIn * 2.54 - 5 * b.age + 5) * 1.55;
+  return {kcal: Math.round((tdee - lb * 0.00625 * 500) / 50) * 50, pLo: Math.round(kg * 1.6 / 5) * 5, pHi: Math.round(kg * 2.2 / 5) * 5};
+}
+let mealDay = null;
+function drawMeals() {
+  const el = $('mealsBody'); if (!el) return;
+  if (!mealDay) mealDay = new Date(today);
+  const m = mealsS(), T = mealTargets(), mon = monOf(mealDay), dk = key(mealDay), ate = m.ate[dk] || {};
+  $('mealsSub').textContent = 'Daily targets: ' + T.pLo + '–' + T.pHi + ' g protein, about ' + T.kcal.toLocaleString() + ' calories.';
+  const days = Array.from({length: 7}, (_, i) => addD(mon, i));
+  let h = '<div class="mWeek" role="tablist" aria-label="Day">' + days.map(d => { const k = key(d), on = k === dk;
+    const n = SLOTS.filter(([s]) => (m.ate[k] || {})[s]).length;
+    return '<button type="button" role="tab" aria-selected="' + on + '" class="mDay' + (on ? ' on' : '') + (k === key(today) ? ' today' : '') + '" data-mday="' + k + '"><span>' +
+      d.toLocaleDateString([], {weekday: 'short'}) + '</span><b>' + d.getDate() + '</b><i style="--f:' + n / 4 + '"></i></button>'; }).join('') + '</div>';
+  const ids = SLOTS.map(([s]) => mealOn(mealDay, s));
+  const tot = ids.reduce((a, id) => ({kcal: a.kcal + MEAL[id].kcal, p: a.p + MEAL[id].p}), {kcal: 0, p: 0});
+  const eat = SLOTS.reduce((a, [s], j) => ate[s] ? {kcal: a.kcal + MEAL[ids[j]].kcal, p: a.p + MEAL[ids[j]].p} : a, {kcal: 0, p: 0});
+  const bar = (lbl, v, planV, goal, unit, hint) => '<div class="mTot"><div class="mTotH"><span>' + lbl + '</span><b>' + v.toLocaleString() + unit + ' <small>of ' + goal + '</small></b></div>' +
+    '<div class="mBar"><i class="pl" style="width:' + Math.min(100, planV / parseInt(String(goal).replace(/\D/g, '')) * 100).toFixed(1) + '%"></i><i style="width:' + Math.min(100, v / parseInt(String(goal).replace(/\D/g, '')) * 100).toFixed(1) + '%"></i></div><p class="note">' + hint + '</p></div>';
+  const kLeft = T.kcal - tot.kcal;
+  h += '<div class="goal mSum">' +
+    bar('Protein', eat.p, tot.p, T.pLo + '–' + T.pHi + ' g', ' g', 'Planned today: ' + tot.p + ' g' + (tot.p < T.pLo ? ', a little short; add a yogurt cup or double the chicken.' : '.')) +
+    bar('Calories', eat.kcal, tot.kcal, '~' + T.kcal.toLocaleString(), '', 'Planned today: ' + tot.kcal.toLocaleString() + (kLeft > 150 ? '. Room for about ' + (Math.round(kLeft / 50) * 50) + ' more: a second snack fits.' : kLeft < -150 ? '. About ' + (Math.round(-kLeft / 50) * 50) + ' over; go lighter on rice or skip the snack.' : ', right on target.')) +
+    '<p class="note">Totals fill in as you tick meals off. All numbers are estimates.</p></div>';
+  h += SLOTS.map(([s, lbl], j) => { const id = ids[j], x = MEAL[id], done = !!ate[s];
+    return '<div class="mCard' + (done ? ' done' : '') + '"><span class="mSlot">' + lbl + (x.prep ? ' · meal prep' : x.out ? ' · eating out' : '') + '</span>' +
+      '<button type="button" class="mName" data-mopen="' + id + '">' + esc(x.n) + '</button>' +
+      '<span class="mMeta">' + x.kcal + ' kcal · ' + x.p + ' g protein' + (x.min ? ' · ' + x.min + ' min' : '') + '</span>' +
+      '<div class="mBtns"><button type="button" class="btn" data-mswap="' + s + '" aria-label="Swap ' + lbl + '">Swap</button>' +
+      '<button type="button" class="btn' + (done ? ' primary' : '') + '" data-mate="' + s + '" aria-pressed="' + done + '">' + (done ? '✓ Eaten' : 'Mark eaten') + '</button></div></div>'; }).join('');
+  // prep + groceries for this week
+  const preps = {}; days.forEach(d => { const id = mealOn(d, 'l'); if (MEAL[id].prep) preps[id] = (preps[id] || 0) + 1; });
+  const pk = Object.keys(preps);
+  h += '<div class="goal mPrep"><div class="gh"><b>This week</b></div>' +
+    (pk.length ? '<p class="note">Sunday prep: ' + pk.map(id => preps[id] + ' × ' + esc(MEAL[id].n)).join(', ') + '. About ' + Math.max(...pk.map(id => MEAL[id].min)) + ' min, then lunch is done all week.</p>' : '') +
+    '<p class="note">Shop Monday night. The list adds up every planned meal this week and skips nights out.</p>' +
+    '<button type="button" class="btn primary" id="mGroc">Grocery list</button></div>';
+  el.innerHTML = h;
+}
+function groceryList(mon) {
+  const need = {};
+  for (let i = 0; i < 7; i++) { const d = addD(mon, i); SLOTS.forEach(([s]) => { const x = MEAL[mealOn(d, s)]; x.i.forEach(([q, u, item, st]) => {
+    const k = item + '|' + u; need[k] = need[k] || {item, u, st, q: 0}; need[k].q += q; }); }); }
+  return Object.values(need);
+}
+const qtyTxt = (q, u, item) => {
+  if (u === 'oz' && q >= 16) return (Math.ceil(q / 16 * 4) / 4) + ' lb';
+  if (/rice cup/.test(item)) return String(Math.ceil(q));
+  const r = q < 1 ? (Math.round(q * 4) / 4) : Math.round(q * 2) / 2;
+  const f = {0.25: '¼', 0.5: '½', 0.75: '¾', 0.33: '⅓'}[r] || String(r).replace('.5', '½').replace('.25', '¼').replace('.75', '¾');
+  return f + (u ? ' ' + u + (r > 1 && !/oz|tbsp|tsp/.test(u) ? 's' : '') : '');
+};
+function openGroceries() {
+  const mon = monOf(mealDay || today), wk = key(mon), have = mealsS().groc[wk] || {}, list = groceryList(mon);
+  MD = {groc: wk};
+  const body = ['C', 'A', 'T', ''].map(st => { const it = list.filter(x => x.st === st).sort((a, b) => a.item.localeCompare(b.item)); if (!it.length) return '';
+    return '<h3 class="gStore">' + STORES[st] + '</h3>' + it.map(x => { const k = x.item + '|' + x.u;
+      return '<label class="gItem' + (have[k] ? ' got' : '') + '"><input type="checkbox" data-gk="' + esc(k) + '"' + (have[k] ? ' checked' : '') + '><span>' + esc(x.item) + '</span><small>' + qtyTxt(x.q, x.u, x.item) + '</small></label>'; }).join(''); }).join('');
+  openModal('Groceries · week of ' + mon.toLocaleDateString([], {month: 'short', day: 'numeric'}), '<p class="note">Amounts cover this week’s plan. Check things off as you shop; it syncs to your other devices.</p>' + body);
+}
+function openMeal(id) {
+  const x = MEAL[id]; MD = {meal: id};
+  openModal(x.n, '<p class="note">' + x.kcal + ' kcal · ' + x.p + ' g protein' + (x.min ? ' · ' + x.min + ' min' : '') + (x.prep ? ' · amounts are per serving; make 4' : '') + '</p>' +
+    (x.i.length ? '<h3 class="gStore">Ingredients</h3><ul class="mIng">' + x.i.map(([q, u, item]) => '<li><span>' + esc(item) + '</span><small>' + qtyTxt(q, u, item) + '</small></li>').join('') + '</ul>' : '') +
+    '<h3 class="gStore">' + (x.out ? 'Notes' : 'Steps') + '</h3><ol class="mSteps">' + x.s.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>');
+}
+document.addEventListener('click', e => {
+  const t = e.target; if (!t.closest) return;
+  const d = t.closest('[data-mday]'); if (d) { mealDay = parse(d.dataset.mday); drawMeals(); return; }
+  const sw = t.closest('[data-mswap]'); if (sw) {
+    const s = sw.dataset.mswap, k = key(mealDay), opts = Object.keys(MEAL).filter(id => MEAL[id].slot === s), cur = mealOn(mealDay, s);
+    const m = mealsS(); m.plan[k] = Object.assign({}, m.plan[k], {[s]: opts[(opts.indexOf(cur) + 1) % opts.length]}); save(); drawMeals(); return; }
+  const a = t.closest('[data-mate]'); if (a) {
+    const s = a.dataset.mate, k = key(mealDay), m = mealsS(); m.ate[k] = Object.assign({}, m.ate[k]);
+    if (m.ate[k][s]) delete m.ate[k][s]; else m.ate[k][s] = 1; save(); drawMeals(); return; }
+  const o = t.closest('[data-mopen]'); if (o) { openMeal(o.dataset.mopen); return; }
+  if (t.closest('#mGroc')) openGroceries();
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('[data-gk]'); if (!c || !MD || !MD.groc) return;
+  const m = mealsS(), g = m.groc[MD.groc] = Object.assign({}, m.groc[MD.groc]);
+  if (c.checked) g[c.dataset.gk] = 1; else delete g[c.dataset.gk];
+  c.closest('.gItem').classList.toggle('got', c.checked); save();
+});
+
 /* ===== pick a duration: add or remove moves and sets to fit ===== */
 const EXTRA = {
   UA: ['hc','lr','ip','csr','llr','pl'], UB: ['curl','bp','row','sp','dc','llr'],
@@ -2535,7 +2739,7 @@ $('importBtn').addEventListener('click', () => {
 });
 
 /* ---------- tabs ---------- */
-const TABS = ['today', 'plan', 'lib', 'prog'], VIEWS = {today: 'vToday', plan: 'vPlan', lib: 'vLib', prog: 'vProg'};
+const TABS = ['today', 'plan', 'lib', 'meals', 'prog'], VIEWS = {today: 'vToday', plan: 'vPlan', lib: 'vLib', meals: 'vMeals', prog: 'vProg'};
 let curTab = null;
 function setTab(t, anim) {
   if (!VIEWS[t]) t = 'today';
@@ -2547,6 +2751,7 @@ function setTab(t, anim) {
   if (anim !== false && curTab && curTab !== t) { v.style.setProperty('--dx', (i > was ? 16 : -16) + 'px'); void v.offsetWidth; v.classList.add('enter'); window.scrollTo(0, 0); }
   curTab = t;
   if (t === 'prog') drawProgress();
+  if (t === 'meals') drawMeals();
   try { localStorage.setItem('rcTab', t); } catch (e) {}
 }
 document.querySelector('.tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
