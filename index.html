@@ -562,6 +562,12 @@ table th,table td{text-align:center}
 .durOpt b{font:700 19px var(--round,var(--sys))}.durOpt span{font-size:13px;opacity:.65}
 .durOpt.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
 .durOpt:active{transform:scale(.97)}
+
+/* resume a workout started here or on another device */
+.resumeBar{margin:14px auto 0;max-width:520px;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--brand);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.resumeBar[hidden]{display:none}
+.resumeBar b{display:block;font-size:17px}.resumeBar span{font-size:14px;opacity:.7}
+.rbBtns{display:flex;gap:10px;width:100%}.rbBtns .btn{flex:1}
 </style>
 </head>
 <body>
@@ -574,6 +580,7 @@ table th,table td{text-align:center}
       <p class="sub" id="tdSub"></p>
       <span class="count" id="tdCount"></span>
       <div class="recov" id="recov" hidden></div>
+      <div class="resumeBar" id="resumeBar" hidden></div>
     </header>
     <div class="hero" id="hero">
       <div id="tdStage"></div>
@@ -1028,6 +1035,16 @@ const clean = d => {
   }
   if (d.dur && typeof d.dur === 'object') for (const k in d.dur) if (/^\d{4}-\d\d-\d\d$/.test(k) && isFinite(d.dur[k]) && d.dur[k] > 0 && d.dur[k] < 36000) s.dur[k] = Math.round(d.dur[k]);
   if (d.journal === false) s.journal = false;
+  if (d.body && typeof d.body === 'object') { const b = {}; if (isFinite(d.body.age)) b.age = +d.body.age; if (isFinite(d.body.hIn)) b.hIn = +d.body.hIn; if (isFinite(d.body.lb)) b.lb = +d.body.lb; s.body = b; }
+  if ([15, 20, 30, 45, 60].includes(Number(d.lastMin))) s.lastMin = Number(d.lastMin);
+  if (d.live && typeof d.live === 'object' && /^\d{4}-\d\d-\d\d$/.test(d.live.k) && ['w', 'r'].includes(d.live.mode) && isFinite(d.live.t0)) {
+    const v = d.live, o = {mode: v.mode, k: v.k, i: Math.max(0, +v.i || 0), t0: +v.t0, at: +v.at || +v.t0, el: +v.el || 0, dev: String(v.dev || '').slice(0, 12), devName: String(v.devName || '').slice(0, 12)};
+    if (v.mode === 'r' && typeof v.rid === 'string') o.rid = v.rid;
+    if (Array.isArray(v.list)) o.list = v.list.filter(id => EX[id]);
+    if (v.sets && typeof v.sets === 'object') { o.sets = {}; for (const id in v.sets) if (EX[id] && v.sets[id] > 0 && v.sets[id] < 9) o.sets[id] = +v.sets[id]; }
+    if (isFinite(v.min)) o.min = +v.min;
+    s.live = o;
+  }
   if (typeof d.healthKey === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(d.healthKey)) s.healthKey = d.healthKey;
   if (d.hkWork === true) s.hkWork = true;
   if (d.watchWork === true) s.watchWork = true;
@@ -1051,18 +1068,20 @@ const LSK = () => 'repcrew:' + (window.ME ? ME.name : 'local');
 
 
 /* ---------- private sync: your own backup, no sharing ---------- */
-let writing = Promise.resolve(), saveT = null, DEMO = null;
+let writing = Promise.resolve(), saveT = null, DEMO = null, dirty = 0, lastSync = 0;
 const save = () => {
   if (DEMO) return; // demo mode: nothing leaves memory
   try { localStorage.setItem(LSK(), JSON.stringify(state)); } catch (e) {}
   if (!window.SB || !window.ME) return;
-  clearTimeout(saveT);
+  clearTimeout(saveT); dirty = 1;
   saveT = setTimeout(() => {
     const body = JSON.parse(JSON.stringify(state));
     // the reminder server can't run the plan itself, so send the next 60 days of planned workouts
     const tk = key(today);
     body.trainDays = Object.keys(PLAN).filter(k => k >= tk && isTrain(PLAN[k].t)).sort().slice(0, 60).map(k => [k, S[PLAN[k].t].n]);
-    writing = writing.then(() => SB.from('trackers').upsert({user_id: ME.id, username: ME.name, data: body, updated_at: new Date().toISOString()}))
+    const at = new Date().toISOString(); saveT = null;
+    writing = writing.then(() => SB.from('trackers').upsert({user_id: ME.id, username: ME.name, data: body, updated_at: at}))
+      .then(r => { if (!(r && r.error)) lastSync = Math.max(lastSync, Date.parse(at)); if (!saveT) dirty = 0; return r; })
       .then(r => { const n = $('saveNote'); if (n) n.textContent = r && r.error ? 'Couldn’t reach the backup just now. Saved on this phone; it retries on your next change.' : 'Backed up as ' + ME.name + ' at ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.'; })
       .catch(() => { const n = $('saveNote'); if (n) n.textContent = 'Couldn’t reach the backup just now. Saved on this phone.'; });
   }, 700);
@@ -1446,7 +1465,62 @@ function openWeigh() {
 /* ---------- workout player: running clock, rest that doesn't stop it, wheel inputs ---------- */
 let PL = null, clockIv = null, restIv = null, restEnd = 0, restTotal = 0, actx = null;
 const LIVE = 'rcLive';
-const keepLive = () => { if (DEMO) return; try { if (PL && !PL.summary) localStorage.setItem(LIVE, JSON.stringify({mode: PL.mode, k: PL.k, rid: PL.rid, i: PL.i, t0: PL.t0, list: PL.mode === 'w' ? PL.list : undefined, sets: PL.sets || undefined, min: PL.min || undefined})); else localStorage.removeItem(LIVE); } catch (e) {} };
+const DEVID = (() => { try { let d = localStorage.getItem('rcDev'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('rcDev', d); } return d; } catch (e) { return 'x'; } })();
+const DEVNAME = /iPhone|Android/i.test(navigator.userAgent) ? 'phone' : /iPad/i.test(navigator.userAgent) ? 'iPad' : 'computer';
+// keep = true: the player closed mid-workout, so leave the session resumable instead of clearing it
+const keepLive = keep => {
+  if (DEMO) return;
+  const lv = PL && !PL.summary ? {mode: PL.mode, k: PL.k, rid: PL.rid, i: PL.i, t0: PL.t0, at: Date.now(), el: Math.round((Date.now() - PL.t0) / 1000), dev: DEVID, devName: DEVNAME,
+    list: PL.mode === 'w' ? PL.list : undefined, sets: PL.sets || undefined, min: PL.min || undefined} : null;
+  if (lv || !keep) {
+    try { if (lv) localStorage.setItem(LIVE, JSON.stringify(lv)); else localStorage.removeItem(LIVE); } catch (e) {}
+    const had = !!state.live; state.live = lv; if (lv || had) save();
+  }
+  drawResume();
+};
+const liveOk = lv => lv && lv.k === key(today) && Date.now() - lv.t0 < 16 * 3600e3;
+function resumeLive(lv, fromEl) {
+  lv = {...lv};
+  if (Date.now() - lv.at > 5 * 60e3) lv.t0 = Date.now() - lv.el * 1000;   // don't count the hours between devices
+  if (lv.mode === 'w') startWorkout(lv.k, fromEl, lv); else startRoutine(lv.k, lv.rid, fromEl, lv);
+}
+function drawResume() {
+  const el = $('resumeBar'); if (!el) return;
+  const lv = state.live;
+  if (PL || DEMO || !liveOk(lv)) { el.hidden = true; return; }
+  const n = lv.mode === 'w' ? (S[state.done[lv.k] || (PLAN[lv.k] || {}).t] || {}).n || 'Workout' : (ROUT[lv.rid] || {}).n || 'Routine';
+  const tot = lv.mode === 'w' ? (lv.list || []).length : 0;
+  const where = lv.dev === DEVID ? 'here' : 'on your ' + (lv.devName || 'other device');
+  el.innerHTML = '<div><b>' + esc(n) + ' in progress</b><span>Started ' + new Date(lv.t0).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + ' ' + where +
+    (tot ? ' · move ' + Math.min(lv.i + 1, tot) + ' of ' + tot : '') + ' · ' + fmtClock(lv.el) + ' so far</span></div>' +
+    '<div class="rbBtns"><button type="button" class="btn" id="rbEnd">End</button><button type="button" class="btn primary" id="rbGo">Resume</button></div>';
+  el.hidden = false;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#rbGo') && liveOk(state.live)) resumeLive(state.live, e.target.closest('#rbGo'));
+  else if (e.target.closest('#rbEnd')) { state.live = null; try { localStorage.removeItem(LIVE); } catch (er) {} save(); drawResume(); }
+});
+/* pull changes made on your other devices */
+async function pullCloud() {
+  if (!window.SB || !window.ME || DEMO || dirty || document.visibilityState !== 'visible') return;
+  let r; try { r = await SB.from('trackers').select('data,updated_at').eq('user_id', ME.id).maybeSingle(); } catch (e) { return; }
+  if (!r || !r.data || dirty) return;
+  const at = Date.parse(r.data.updated_at); if (!(at > lastSync)) return;
+  lastSync = at;
+  const prevLive = state.live, prevDone = JSON.stringify([state.done, state.logs]);
+  state = clean(r.data.data); try { localStorage.setItem(LSK(), JSON.stringify(state)); } catch (e) {}
+  if (PL && state.live && state.live.dev !== DEVID && state.live.at > ((prevLive && prevLive.at) || 0)) {
+    // you picked this workout up on another device: step aside so the two don't fight
+    $('player').classList.remove('open'); document.documentElement.style.overflow = ''; clearInterval(clockIv); clearRest(); PL = null;
+    toast('Continued on your ' + (state.live.devName || 'other device'));
+  }
+  if (PL) drawPlayer();
+  if (JSON.stringify([state.done, state.logs]) !== prevDone || !PL) { applyStart(); render(); syncInputs(); drawRoutines(); }
+  drawResume();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCloud(); });
+window.addEventListener('focus', pullCloud);
+setInterval(pullCloud, 20000);
 function openPlayer(fromEl) {
   const pl = $('player');
   if (fromEl && !REDUCE) {
@@ -1575,7 +1649,9 @@ function go(step) {
 function closePlayer() {
   $('player').classList.remove('open'); document.documentElement.style.overflow = '';
   clearInterval(clockIv); clearRest();
-  const k = PL && PL.k, demoAuto = PL && PL.demoAuto; PL = null; keepLive(); render(); drawRoutines();
+  const k = PL && PL.k, demoAuto = PL && PL.demoAuto;
+  const midway = PL && !PL.summary && !demoAuto && (PL.mode === 'r' ? PL.i > 0 : Object.values(state.logs[PL.k] || {}).some(a => a.some(z => z.d)));
+  PL = null; keepLive(midway); render(); drawRoutines();
   if (demoAuto) { demoOff(); return; }
   if (cur && cur.k === k) openSheet(cur.d, cur.k);
 }
@@ -1626,7 +1702,7 @@ $('plBody').addEventListener('click', e => {
     if (!z.d) { if (z.w == null && sg.w != null) z.w = sg.w; if (z.r == null) z.r = sg.r; }
     z.d = z.d ? 0 : 1;
     if (z.d && a.every(q => q.d)) state.checks[PL.k] = Object.assign({}, state.checks[PL.k] || {}, {['x-' + id]: 1});
-    save(); updateSetRow(j); drawSegs();
+    keepLive(); updateSetRow(j); drawSegs();
     if (z.d) {
       const before = bestOf(id, PL.k);
       if (z.w && before && z.w > (before.z.w || 0) && !PL['pr' + id]) { PL['pr' + id] = 1; toast('New record: ' + x.n + ', ' + z.w + ' lb'); }
@@ -1644,8 +1720,9 @@ $('plNext').addEventListener('click', () => {
 });
 $('plFinish').addEventListener('click', finishWorkout);
 $('plClose').addEventListener('click', () => {
-  if (PL && !PL.summary && PL.mode === 'w' && PL.list.some(id => ((state.logs[PL.k] || {})[id] || []).some(z => z.d)) && !confirm('Close the workout? Your logged sets are saved, but it won’t be marked done.')) return;
+  const mid = PL && !PL.summary && !PL.demoAuto && PL.mode === 'w' && PL.list.some(id => ((state.logs[PL.k] || {})[id] || []).some(z => z.d));
   closePlayer();
+  if (mid) toast('Paused. Resume from Today on any device.');
 });
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
@@ -2522,7 +2599,7 @@ async function enter(user) {
   const name = (user.user_metadata && user.user_metadata.username) || String(user.email || '').split('@')[0];
   window.ME = {id: user.id, name};
   let data = null;
-  try { const r = await SB.from('trackers').select('data').eq('user_id', user.id).maybeSingle(); if (r.data) data = r.data.data; } catch (e) {}
+  try { const r = await SB.from('trackers').select('data,updated_at').eq('user_id', user.id).maybeSingle(); if (r.data) { data = r.data.data; lastSync = Date.parse(r.data.updated_at) || 0; } } catch (e) {}
   if (!data) { try { const raw = localStorage.getItem(LSK()); if (raw) data = JSON.parse(raw); } catch (e) {} }
   state = clean(data || {});
   if (!state.profile) { draft = null; start(); showOnb('level'); return; }
@@ -2543,7 +2620,9 @@ function start() {
     if (g === 'workout') { history.replaceState(null, '', location.pathname); setTab('today', false); window.scrollTo(0, 0); setTimeout(() => $('tdGo').classList.add('pulse'), 300); }
     if (g === 'journal') { history.replaceState(null, '', location.pathname); setTab('today', false); setTimeout(() => { const j = document.querySelector('#routines input[data-id="journal"]'); if (j) { const sec = j.closest('details.sec'); if (sec) sec.open = true; const row = j.closest('.irow'); row.scrollIntoView({block: 'center', behavior: REDUCE ? 'auto' : 'smooth'}); row.classList.add('flash'); } }, 350); }
   }
-  try { const lv = JSON.parse(localStorage.getItem(LIVE) || 'null'); if (lv && !PL && (window.ME || !CFG) && lv.k === key(today) && Date.now() - lv.t0 < 4 * 3600e3) { if (lv.mode === 'w') startWorkout(lv.k, null, lv); else startRoutine(lv.k, lv.rid, null, lv); } } catch (e) {}
+  try { if (!CFG && !state.live) { const lv = clean({live: JSON.parse(localStorage.getItem(LIVE) || 'null')}).live; if (lv) state.live = lv; }
+    const lv = state.live; if (liveOk(lv) && !PL && (window.ME || !CFG) && lv.dev === DEVID && Date.now() - lv.at < 20 * 60e3) resumeLive(lv, null); } catch (e) {}
+  drawResume();
 }
 $('signOut').addEventListener('click', async () => { if (window.SB) await SB.auth.signOut(); location.reload(); });
 
