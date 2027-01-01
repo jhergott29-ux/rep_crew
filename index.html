@@ -672,7 +672,7 @@ table th,table td{text-align:center}
       <div class="tile"><span class="big-n" id="pDone">0</span><small>workouts done</small></div>
       <div class="tile"><span class="big-n" id="pBest">0</span><small>best streak</small></div>
       <div class="tile"><span class="big-n" id="mJ">0</span><small id="mJL">journal streak</small></div>
-      <div class="tile"><span class="big-n" id="mAvg">–</span><small>daily checklist, last 7 days</small></div>
+      <div class="tile"><span class="big-n" id="mAvg">–</span><small>of planned workout moves, last 7 days</small></div>
     </div>
     <button type="button" class="btn big" data-open-data style="margin-top:18px">Edit your data</button>
   </section>
@@ -1224,7 +1224,9 @@ function dayItems(k) {
   out = out.concat(ids('cool'), state.journal === false ? [] : ['journal']);
   return out;
 }
-const pct = k => { const it = dayItems(k), c = state.checks[k] || {}; return it.length ? it.filter(i => c[i]).length / it.length : 0; };
+// progress counts workout moves only; warm-up, cool-down, mobility and journal are optional extras
+const workItems = k => dayItems(k).filter(i => i.startsWith('x-'));
+const pct = k => { const it = workItems(k), c = state.checks[k] || {}; return it.length ? it.filter(i => c[i]).length / it.length : 0; };
 const isOn = (k, id) => !!(state.checks[k] && state.checks[k][id]);
 const box = (k, id, label) => '<label class="chk"><input type="checkbox" data-k="' + esc(k) + '" data-id="' + esc(id) + '"' + (isOn(k, id) ? ' checked' : '') + ' aria-label="' + esc('Done: ' + label) + '"></label>';
 const JOURNAL_URL = 'shortcuts://run-shortcut?name=Journal';
@@ -1234,14 +1236,15 @@ const watch = x => x.v ? '<a class="watch" href="' + esc(x.v) + '">Watch the sho
 /* one routine: a collapsible section, each move its own collapsible row */
 const row = (k, id, n, dose, body) => '<div class="irow">' + box(k, id, n) + '<details class="item"><summary><span>' + esc(n) + '</span><span class="dose">' + esc(dose) + '</span></summary><div class="itembody">' + body + '</div></details></div>';
 const secCount = (k, list) => { const c = state.checks[k] || {}; return list.filter(i => c[i]).length + '/' + list.length; };
-const routine = (r, open, k) => { const list = r.items.map(x => x.id); return '<details class="sec"' + (open ? ' open' : '') + '><summary><span class="st"><b>' + esc(r.n) + '</b><span class="note">' + esc(r.when) + '</span></span><span class="cnt" data-sec>' + secCount(k, list) + '</span></summary>' +
+const routine = (r, open, k) => { const list = r.items.map(x => x.id); return '<details class="sec"' + (open ? ' open' : '') + '><summary><span class="st"><b>' + esc(r.n) + '</b><span class="note">Optional · ' + esc(r.when) + '</span></span><span class="cnt" data-sec>' + secCount(k, list) + '</span></summary>' +
   (r.items.some(x => x.s) ? '<button class="btn primary rbtn" type="button" data-routine="' + esc(r.key) + '" data-k="' + esc(k) + '">' + PLAYI + 'Start ' + esc(r.n.toLowerCase()) + '</button>' : '') +
   r.items.map((x,i) => row(k, x.id, (i+1) + '. ' + x.n, x.d, x.journal ? '<p class="cue">' + esc(x.c) + '</p>' + journalBody() : '<p class="cue">' + esc(x.c) + '</p>' + figs(x) + watch(x))).join('') + '</details>'; };
 const exercises = (list, k) => { const xs = list.map(e => 'x-' + e); return '<details class="sec" open><summary><span class="st"><b>Workout</b><span class="note">Tap a move for its demo and video</span></span><span class="cnt" data-sec>' + secCount(k, xs) + '</span></summary>' +
   '<table><thead><tr><th>Exercise</th><th>Weight</th><th>Reps</th></tr></thead><tbody>' +
   list.map((e,i) => '<tr><td>' + (i+1) + '. ' + esc(EX[e].n) + '</td><td>' + esc(EX[e].w) + '</td><td class="n">' + esc(EX[e].r) + '</td></tr>').join('') + '</tbody></table>' +
   list.map((e,i) => { const x = EX[e]; return row(k, 'x-' + e, (i+1) + '. ' + x.n, x.r, '<div class="meta">' + esc(x.g) + ' · ' + esc(x.w) + '</div><p class="cue">' + esc(x.c) + '</p>' + figs(x) + watch(x)); }).join('') + '</details>'; };
-const dayBar = k => '<div class="dbar"><div class="dtrack"><i style="width:' + Math.round(pct(k) * 100) + '%"></i></div><span class="dval">' + Math.round(pct(k) * 100) + '% of today’s checklist</span></div>';
+const dayBar = k => workItems(k).length ? '<div class="dbar"><div class="dtrack"><i style="width:' + Math.round(pct(k) * 100) + '%"></i></div><span class="dval">' + Math.round(pct(k) * 100) + '% of today’s workout</span></div>'
+  : '<div class="dbar"><span class="dval">No workout today. Everything below is optional.</span></div>';
 let cur = null;
 function openSheet(d, k) {
   const p = PLAN[k]; cur = {d, k, p};
@@ -2139,7 +2142,7 @@ function habitStats() {
   const tk = key(today); let best = 0, run = 0;
   for (let d = START; key(d) <= tk; d = addD(d, 1)) { const k = key(d); if (isOn(k, 'journal')) { run++; best = Math.max(best, run); } else if (k < tk) run = 0; }
   countUp($('mJ'), run); $('mJL').textContent = 'journal streak, best ' + best;
-  const days = []; for (let i = 0; i < 7; i++) { const d = addD(today, -i); if (d >= START && PLAN[key(d)]) days.push(key(d)); }
+  const days = []; for (let i = 0; i < 7; i++) { const d = addD(today, -i); if (d >= START && PLAN[key(d)] && workItems(key(d)).length) days.push(key(d)); }
   $('mAvg').textContent = days.length ? Math.round(days.reduce((a, k) => a + pct(k), 0) / days.length * 100) + '%' : '–';
 }
 function drawProgress() {
@@ -2167,7 +2170,7 @@ document.addEventListener('change', e => {
   if (p && isTrain(p.t) && !state.done[k]) { const s = S[p.t]; if (s.ex.length && s.ex.every(x => c['x-' + x])) state.done[k] = p.t; }
   save();
   document.querySelectorAll('input[data-k="' + k + '"][data-id="' + id + '"]').forEach(x => { x.checked = el.checked; });
-  document.querySelectorAll('.dbar').forEach(b => { const host = b.closest('#shBar') ? (cur && cur.k) : key(today); if (host === k) { b.querySelector('i').style.width = Math.round(pct(k) * 100) + '%'; b.querySelector('.dval').textContent = Math.round(pct(k) * 100) + '% of today\u2019s checklist'; } });
+  document.querySelectorAll('.dbar').forEach(b => { const host = b.closest('#shBar') ? (cur && cur.k) : key(today); if (host === k && b.querySelector('i')) { b.querySelector('i').style.width = Math.round(pct(k) * 100) + '%'; b.querySelector('.dval').textContent = Math.round(pct(k) * 100) + '% of today\u2019s workout'; } });
   document.querySelectorAll('details.sec').forEach(sec => { const inputs = [...sec.querySelectorAll('input[data-id]')]; const cnt = sec.querySelector('[data-sec]'); if (cnt && inputs.length && inputs[0].dataset.k === k) cnt.textContent = inputs.filter(x => x.checked).length + '/' + inputs.length; });
   if (cur && cur.k === k) { $('bDone').textContent = state.done[k] ? 'Undo done' : 'Mark done'; }
   render(); if (k === key(today)) drawToday();
