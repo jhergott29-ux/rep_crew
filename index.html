@@ -2058,7 +2058,7 @@ function segPeek(j, btn) {
   const p = $('segPeek'); if (!p || !PL) return;
   let h;
   if (PL.mode === 'w') { const id = PL.list[j], x = EX[id], a = (state.logs[PL.k] || {})[id] || setsFor(id), sg = suggest(id, PL.k), d = a.filter(z => z.d).length;
-    h = '<b>' + esc(x.n) + '</b><span>' + a.length + ' sets × ' + esc(sugTxt(x, sg)) + '</span><span>' + (d === a.length ? 'Done ✓' : d ? d + ' of ' + a.length + ' sets done' : j === PL.i ? 'Current move' : j < PL.i ? 'Skipped so far' : 'Up ' + (j === PL.i + 1 ? 'next' : 'later')) + '</span>'; }
+    h = '<b>' + esc(x.n) + '</b><span>' + a.length + ' × ' + sg.r + (isTime(x) ? ' sec' : ' reps') + (sg.w != null ? ' at ' + sg.w + ' lb' : '') + '</span><span>' + (d === a.length ? 'Done ✓' : d ? d + ' of ' + a.length + ' sets done' : j === PL.i ? 'Current move' : j < PL.i ? 'Skipped so far' : 'Up ' + (j === PL.i + 1 ? 'next' : 'later')) + '</span>'; }
   else { const x = PL.items[j]; h = '<b>' + esc(x.n) + '</b><span>' + esc(x.d) + '</span>'; }
   p.innerHTML = h; p.hidden = false;
   const r = btn.getBoundingClientRect(), pr = $('segs').getBoundingClientRect();
